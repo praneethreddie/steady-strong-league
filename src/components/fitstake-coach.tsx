@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowUp,
+  AudioLines,
   ChartNoAxesColumn,
   Globe,
   Lightbulb,
@@ -39,6 +40,7 @@ import {
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { getAiStatus, sendCoachMessage, transcribeSpeech } from "@/lib/sarvam.functions";
 import { useCoachVoice } from "./fitstake-coach-voice";
+import { RingoCallScreen, useRingoCall } from "./fitstake-voice-call";
 import { languages, today } from "@/lib/fitness";
 import { leagueTiming } from "@/lib/coach-context";
 
@@ -117,7 +119,13 @@ function AboutCoach() {
   );
 }
 
-export function CoachPage({ embedded = false }: { embedded?: boolean }) {
+export function CoachPage({
+  embedded = false,
+  visible = true,
+}: {
+  embedded?: boolean;
+  visible?: boolean;
+}) {
   const ws = useFitStake();
   const statusFn = useServerFn(getAiStatus);
   const status = useQuery({ queryKey: ["ai-status"], queryFn: () => statusFn() });
@@ -126,6 +134,14 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
   const language = picked ?? ws.data?.profile.language ?? "en-IN";
   const { requestPermission, permissionDialog } = useSarvamPermission();
   const voice = useCoachVoice(requestPermission);
+  const call = useRingoCall({ requestPermission, onTurn: () => ws.refresh() });
+  const endCall = call.end;
+  const userId = ws.user?.id;
+  // Closing the chat or changing account hangs up and releases the microphone.
+  useEffect(() => {
+    if (!visible) endCall();
+    return endCall;
+  }, [visible, userId, endCall]);
   const [about, setAbout] = useState(false);
   const [ideas, setIdeas] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -217,6 +233,15 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
       toast.error(e instanceof Error ? e.message : "Microphone unavailable. Please type instead.");
     }
   };
+  const talk = () => {
+    if (!ws.requireAccount()) return;
+    if (!status.data?.configured) {
+      toast.info("Voice conversation is waiting for Sarvam setup.");
+      return;
+    }
+    voice.stop();
+    void call.start(language);
+  };
   const messages = ws.data?.messages ?? [];
   const loading = !!ws.user && !ws.data && !ws.loadFailed;
   const hasChat = messages.length > 0 || mutation.isPending;
@@ -239,159 +264,175 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className={`coach-layout ${embedded ? "coach-embedded" : ""}`}>
       <Panel className="chat-panel">
-        <div className="chat-header">
-          <span className="coach-avatar">
-            <CoachLogo size={40} />
-          </span>
-          <div className="chat-title">
-            <h1>Ringo</h1>
-            <p>
-              {status.data
-                ? status.data.configured
-                  ? "Sarvam connected"
-                  : "Sarvam setup pending"
-                : "Your fitness companion"}
-            </p>
-          </div>
-          <div className="chat-language">
-            <FieldSelect
-              label="Coach language"
-              value={language}
-              onChange={setLanguage}
-              items={languages.map((l) => ({ value: l.code, label: l.name }))}
-            />
-          </div>
-          <button
-            type="button"
-            className="icon-button coach-only-mobile"
-            aria-label="Your numbers and coach info"
-            onClick={() => setAbout(true)}
-          >
-            <ChartNoAxesColumn size={19} />
-          </button>
-        </div>
-        {loading ? (
-          <div className="coach-welcome" role="status">
-            <Shimmer>Loading your conversation…</Shimmer>
-          </div>
-        ) : hasChat ? (
-          <Conversation className="chat-messages">
-            <ConversationContent className="chat-content">
-              {messages.map((m) => (
-                <Message
-                  key={m.id}
-                  from={m.role === "assistant" ? "assistant" : "user"}
-                  className="chat-message"
-                >
-                  {m.role === "assistant" && <CoachName />}
-                  <MessageContent>
-                    {m.role === "assistant" ? (
-                      <MessageResponse
-                        className="coach-answer"
-                        controls={false}
-                        components={{ img: () => null }}
-                      >
-                        {m.content}
-                      </MessageResponse>
-                    ) : (
-                      <p className="user-text">{m.content}</p>
-                    )}
-                  </MessageContent>
-                  {m.role === "assistant" && (
-                    <button
-                      type="button"
-                      className="listen-button"
-                      disabled={voice.pending !== null}
-                      aria-pressed={voice.active === m.id}
-                      onClick={() => void voice.listen(m.id, m.content, m.language ?? language)}
-                    >
-                      {voice.pending === m.id ? (
-                        <LoaderCircle size={16} className="animate-spin" />
-                      ) : voice.active === m.id ? (
-                        <Square size={16} />
-                      ) : (
-                        <Volume2 size={16} />
-                      )}
-                      {voice.pending === m.id
-                        ? "Preparing voice…"
-                        : voice.active === m.id
-                          ? "Stop"
-                          : "Listen"}
-                    </button>
-                  )}
-                </Message>
-              ))}
-              {mutation.isPending && (
-                <>
-                  <Message from="user" className="chat-message">
-                    <MessageContent>
-                      <p className="user-text">{mutation.variables}</p>
-                    </MessageContent>
-                  </Message>
-                  <Message from="assistant" className="chat-message">
-                    <CoachName />
-                    <Shimmer>Checking your progress…</Shimmer>
-                  </Message>
-                </>
-              )}
-            </ConversationContent>
-            <ConversationScrollButton aria-label="Jump to latest message" />
-          </Conversation>
+        {voice.player}
+        {call.phase ? (
+          <RingoCallScreen call={call} />
         ) : (
-          <div className="coach-welcome">
-            <h2>Small questions. Stronger habits.</h2>
-            <p>Ringo reads your own records. Try one of these.</p>
-            {status.data && !status.data.configured && (
-              <div className="notice">
-                Sarvam is not connected yet. No generated answers or recordings are sent.
+          <>
+            <div className="chat-header">
+              <span className="coach-avatar">
+                <CoachLogo size={40} />
+              </span>
+              <div className="chat-title">
+                <h1>Ringo</h1>
+                <p>
+                  {status.data
+                    ? status.data.configured
+                      ? "Sarvam connected"
+                      : "Sarvam setup pending"
+                    : "Your fitness companion"}
+                </p>
+              </div>
+              <div className="chat-language">
+                <FieldSelect
+                  label="Coach language"
+                  value={language}
+                  onChange={setLanguage}
+                  items={languages.map((l) => ({ value: l.code, label: l.name }))}
+                />
+              </div>
+              <button
+                type="button"
+                className="icon-button coach-only-mobile"
+                aria-label="Your numbers and coach info"
+                onClick={() => setAbout(true)}
+              >
+                <ChartNoAxesColumn size={19} />
+              </button>
+            </div>
+            {loading ? (
+              <div className="coach-welcome" role="status">
+                <Shimmer>Loading your conversation…</Shimmer>
+              </div>
+            ) : hasChat ? (
+              <Conversation className="chat-messages">
+                <ConversationContent className="chat-content">
+                  {messages.map((m) => (
+                    <Message
+                      key={m.id}
+                      from={m.role === "assistant" ? "assistant" : "user"}
+                      className="chat-message"
+                    >
+                      {m.role === "assistant" && <CoachName />}
+                      <MessageContent>
+                        {m.role === "assistant" ? (
+                          <MessageResponse
+                            className="coach-answer"
+                            controls={false}
+                            components={{ img: () => null }}
+                          >
+                            {m.content}
+                          </MessageResponse>
+                        ) : (
+                          <p className="user-text">{m.content}</p>
+                        )}
+                      </MessageContent>
+                      {m.role === "assistant" && (
+                        <button
+                          type="button"
+                          className="listen-button"
+                          disabled={voice.pending !== null}
+                          aria-pressed={voice.active === m.id}
+                          onClick={() => void voice.listen(m.id, m.content, m.language ?? language)}
+                        >
+                          {voice.pending === m.id ? (
+                            <LoaderCircle size={16} className="animate-spin" />
+                          ) : voice.active === m.id ? (
+                            <Square size={16} />
+                          ) : (
+                            <Volume2 size={16} />
+                          )}
+                          {voice.pending === m.id
+                            ? "Preparing voice…"
+                            : voice.active === m.id
+                              ? "Stop"
+                              : "Listen"}
+                        </button>
+                      )}
+                    </Message>
+                  ))}
+                  {mutation.isPending && (
+                    <>
+                      <Message from="user" className="chat-message">
+                        <MessageContent>
+                          <p className="user-text">{mutation.variables}</p>
+                        </MessageContent>
+                      </Message>
+                      <Message from="assistant" className="chat-message">
+                        <CoachName />
+                        <Shimmer>Checking your progress…</Shimmer>
+                      </Message>
+                    </>
+                  )}
+                </ConversationContent>
+                <ConversationScrollButton aria-label="Jump to latest message" />
+              </Conversation>
+            ) : (
+              <div className="coach-welcome">
+                <h2>Small questions. Stronger habits.</h2>
+                <p>Ringo reads your own records. Try one of these.</p>
+                {status.data && !status.data.configured && (
+                  <div className="notice">
+                    Sarvam is not connected yet. No generated answers or recordings are sent.
+                  </div>
+                )}
+                {suggestions}
               </div>
             )}
-            {suggestions}
-          </div>
-        )}
-        {voice.player}
-        {hasChat && (
-          <>
-            {ideas && <div className="suggestion-drawer">{suggestions}</div>}
-            <button
-              type="button"
-              className="suggestion-toggle"
-              aria-expanded={ideas}
-              onClick={() => setIdeas((v) => !v)}
-            >
-              <Lightbulb size={16} />
-              {ideas ? "Hide suggestions" : "Suggestions"}
-            </button>
+            {hasChat && (
+              <>
+                {ideas && <div className="suggestion-drawer">{suggestions}</div>}
+                <button
+                  type="button"
+                  className="suggestion-toggle"
+                  aria-expanded={ideas}
+                  onClick={() => setIdeas((v) => !v)}
+                >
+                  <Lightbulb size={16} />
+                  {ideas ? "Hide suggestions" : "Suggestions"}
+                </button>
+              </>
+            )}
+            <div className="chat-composer">
+              <PromptInput onSubmit={(message) => void submit(message.text)}>
+                <PromptInputTextarea
+                  aria-label="Message your coach"
+                  placeholder="Ask Ringo…"
+                  value={text}
+                  maxLength={2000}
+                  onChange={(e) => setText(e.target.value)}
+                />
+                <PromptInputFooter className="justify-between">
+                  <div className="composer-tools">
+                    <PromptInputButton
+                      aria-label={recording ? "Stop recording" : "Record voice message"}
+                      onClick={() => void record()}
+                    >
+                      {recording ? <Square size={18} /> : <Mic size={18} />}
+                    </PromptInputButton>
+                    <PromptInputButton
+                      className="talk-button"
+                      disabled={recording || mutation.isPending}
+                      onClick={talk}
+                    >
+                      <AudioLines size={18} />
+                      Talk to Ringo
+                    </PromptInputButton>
+                  </div>
+                  <PromptInputSubmit
+                    aria-label="Send message"
+                    status={mutation.isPending ? "submitted" : "ready"}
+                    disabled={mutation.isPending || !text.trim()}
+                  >
+                    {mutation.isPending ? undefined : <ArrowUp size={18} />}
+                  </PromptInputSubmit>
+                </PromptInputFooter>
+              </PromptInput>
+              <SarvamPermission />
+              <p>Encouragement, not medical advice.</p>
+            </div>
           </>
         )}
-        <div className="chat-composer">
-          <PromptInput onSubmit={(message) => void submit(message.text)}>
-            <PromptInputTextarea
-              aria-label="Message your coach"
-              placeholder="Ask Ringo…"
-              value={text}
-              maxLength={2000}
-              onChange={(e) => setText(e.target.value)}
-            />
-            <PromptInputFooter className="justify-between">
-              <PromptInputButton
-                aria-label={recording ? "Stop recording" : "Record voice message"}
-                onClick={() => void record()}
-              >
-                {recording ? <Square size={18} /> : <Mic size={18} />}
-              </PromptInputButton>
-              <PromptInputSubmit
-                aria-label="Send message"
-                status={mutation.isPending ? "submitted" : "ready"}
-                disabled={mutation.isPending || !text.trim()}
-              >
-                {mutation.isPending ? undefined : <ArrowUp size={18} />}
-              </PromptInputSubmit>
-            </PromptInputFooter>
-          </PromptInput>
-          <SarvamPermission />
-          <p>Encouragement, not medical advice.</p>
-        </div>
       </Panel>
       {!embedded && (
         <div className="coach-side">

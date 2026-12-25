@@ -36,3 +36,4 @@ use the editor.
 - Keep colours, radii and fonts as semantic tokens in src/styles.css and shared visual primitives (cards, rings, gauges, mini charts) in fitstake-ui.tsx, so screens stay consistent; charts plot only stored records.
 - Manifest-only home-screen support; offline wallet and attendance actions are intentionally unsupported.
 - Build chat surfaces from the AI Elements components in src/components/ai-elements and render assistant text with MessageResponse; hand-built bubbles showed raw markdown.
+- Ringo's voice conversation is a browser turn loop (silence detection, then the Sarvam speech, chat and voice server functions) rather than a realtime call, keeping one consent, context and history path.

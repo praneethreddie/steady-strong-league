@@ -19,6 +19,9 @@
 
 ## Mobile redesign (draft)
 
+- [x] Talk to Ringo: hands-free voice conversation; live Sarvam turn, interrupt, hang-up and chat-close mic release checked in a test browser
+- [ ] External: Talk to Ringo on a real phone (microphone pause detection, speaker volume, non-English speech)
+
 - [x] Ringo Sarvam-only Listen/Stop: live playback, stop/replay and 320/390/430/1280 layouts checked; no native audio bar or download menu; 34 tests passed
 
 - [x] Ringo naming, Ask Ringo bubble, four navigation tabs and attribution-only Sarvam display; first-use privacy confirmation checked

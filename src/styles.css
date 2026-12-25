@@ -2235,3 +2235,118 @@
     transition: none !important;
   }
 }
+
+/* Talk to Ringo: composer button and hands-free voice conversation */
+.composer-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.chat-composer [data-slot="input-group-addon"] button.talk-button[type="button"] {
+  width: auto;
+  gap: 6px;
+  padding: 0 14px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ringo-call {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.6dvh, 16px);
+  padding: 12px 16px 8px;
+  overflow-y: auto;
+  text-align: center;
+}
+.ringo-call-language {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.ringo-call h2 {
+  font-size: 18px;
+  font-weight: 800;
+}
+.ringo-orb {
+  --level: 0;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: clamp(88px, 17dvh, 148px);
+  height: clamp(88px, 17dvh, 148px);
+  margin-block: 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 14%, var(--card));
+  box-shadow: 0 0 0 calc(6px + var(--level) * 16px)
+    color-mix(in oklab, var(--primary) 12%, transparent);
+  transition: box-shadow 120ms linear;
+}
+.ringo-orb img {
+  width: auto;
+  height: clamp(62px, 12dvh, 104px);
+}
+.ringo-orb[data-phase="thinking"],
+.ringo-orb[data-phase="connecting"] {
+  animation: ringo-wait 1.2s ease-in-out infinite;
+}
+.ringo-orb[data-phase="speaking"] {
+  animation: ringo-talk 0.9s ease-in-out infinite;
+}
+.ringo-captions {
+  display: flex;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.ringo-you {
+  align-self: center;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--secondary);
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.ringo-call-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.ringo-call-actions button {
+  min-height: 46px;
+  border-radius: 999px;
+}
+@keyframes ringo-wait {
+  50% {
+    opacity: 0.6;
+  }
+}
+@keyframes ringo-talk {
+  50% {
+    box-shadow: 0 0 0 18px color-mix(in oklab, var(--primary) 10%, transparent);
+  }
+}
+@keyframes ringo-nod {
+  50% {
+    transform: scale(1.08);
+  }
+}
+.ringo-orb[data-phase="speaking"] img {
+  animation: ringo-nod 0.9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ringo-orb[data-phase],
+  .ringo-orb[data-phase] img {
+    animation: none;
+  }
+}

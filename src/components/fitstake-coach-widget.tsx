@@ -74,7 +74,7 @@ export function CoachWidget() {
               <X size={20} />
             </button>
           </div>
-          <CoachPage embedded />
+          <CoachPage embedded visible={open} />
         </PopoverContent>
       )}
     </Popover>

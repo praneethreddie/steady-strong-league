@@ -18,12 +18,21 @@ const textSchema = z.object({
   language,
   consent: z.literal(true),
 });
+const writtenStyle = `How to write:
+- Start with the direct answer in one sentence, using the member's real numbers.
+- Then add at most 5 short markdown bullets, with key numbers in **bold**. Use a small table only to compare several days or meals.
+- Keep it under 140 words unless the member asks for detail. No large headings, no preamble, no closing disclaimers.`;
+const spokenStyle = `This is a live voice conversation and your reply is read aloud:
+- Talk naturally, in 1 to 3 short sentences and under 60 words, using the member's real numbers.
+- No markdown, lists, tables, headings, emojis or symbols.
+- Ask a short follow-up question only when it helps.`;
 export const getAiStatus = createServerFn({ method: "GET" }).handler(() => ({
   configured: !!process.env["SARVAM_API_KEY"],
 }));
 export const sendCoachMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => textSchema.parse(d))
+  // `spoken` marks a voice conversation, where the reply is read aloud.
+  .inputValidator((d) => textSchema.extend({ spoken: z.boolean().optional() }).parse(d))
   .handler(async ({ data, context }) => {
     if (!process.env["SARVAM_API_KEY"]) return { setupRequired: true, response: "" };
     const db = context.supabase;
@@ -119,10 +128,7 @@ export const sendCoachMessage = createServerFn({ method: "POST" })
         content: `You are FitStake, a warm, nonjudgmental fitness accountability coach.
 Reply in ${languageNames[data.language]}, unless the member asks for another language.
 
-How to write:
-- Start with the direct answer in one sentence, using the member's real numbers.
-- Then add at most 5 short markdown bullets, with key numbers in **bold**. Use a small table only to compare several days or meals.
-- Keep it under 140 words unless the member asks for detail. No large headings, no preamble, no closing disclaimers.
+${data.spoken ? spokenStyle : writtenStyle}
 - If there is no record to answer from (for example no league joined), just say so and how to get it. Never answer with 0 days instead.
 - Mention that league results are decided at settlement only when asked about winning or rewards.
 

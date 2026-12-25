@@ -63,10 +63,18 @@ export function useCoachVoice(requestPermission: () => Promise<boolean>) {
     }
   };
 
+  const stop = () => {
+    request.current++;
+    player.current?.pause();
+    setActive(null);
+    setPending(null);
+  };
+
   return {
     active,
     pending,
     listen,
+    stop,
     player: (
       <audio
         ref={player}
