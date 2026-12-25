@@ -1,13 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Maximize2, X } from "lucide-react";
-import { CoachLogo } from "./fitstake-ui";
+import companion from "@/assets/gorilla-companion.asset.json";
 import { CoachPage } from "./fitstake-coach";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 export function CoachWidget() {
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
+  const [greeting, setGreeting] = useState(true);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setTimeout(() => setGreeting(false), 5000);
+    return () => clearTimeout(timer);
+  }, []);
   return (
     <Popover
       open={open}
@@ -16,12 +22,23 @@ export function CoachWidget() {
         if (value) setOpened(true);
       }}
     >
-      <PopoverTrigger asChild>
-        <button type="button" className="coach-launcher" aria-label="Open fitness coach">
-          <CoachLogo size={56} />
-          <span>Meet your coach</span>
-        </button>
-      </PopoverTrigger>
+      <div className="coach-companion">
+        {greeting && !open && (
+          <button
+            type="button"
+            className="coach-greeting"
+            aria-label="Dismiss coach greeting"
+            onClick={() => setGreeting(false)}
+          >
+            Meet your coach!
+          </button>
+        )}
+        <PopoverTrigger asChild>
+          <button type="button" className="coach-launcher" aria-label="Open fitness coach">
+            <img src={companion.url} width={58} height={72} alt="" />
+          </button>
+        </PopoverTrigger>
+      </div>
       {opened && (
         <PopoverContent
           forceMount
