@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   ChevronLeft,
   ChevronRight,
   Edit3,
+  Flame,
+  Droplet,
   MessageSquareText,
   Minus,
   Plus,
@@ -11,6 +13,7 @@ import {
   Target,
   Trash2,
   Utensils,
+  Wheat,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -20,9 +23,11 @@ import {
   Pill,
   SectionTitle,
   FieldSelect,
-  Meter,
   PageHeading,
   LoadingCards,
+  WeekRings,
+  Gauge,
+  ProgressCard,
 } from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,6 +52,13 @@ const metricName: Record<Metric, string> = {
   carbs: "Carbs",
   fat: "Fat",
 };
+const metricTint: Record<Metric, string> = {
+  protein: "var(--primary)",
+  calories: "var(--orange)",
+  carbs: "var(--leaf)",
+  fat: "var(--yellow)",
+};
+const metricIcon = { calories: Flame, carbs: Wheat, fat: Droplet };
 const unit = (metric: Metric) => (metric === "calories" ? "kcal" : "g");
 
 const shift = (date: string, days: number) => {
@@ -137,8 +149,8 @@ export function NutritionPage() {
   return (
     <div className="page-stack">
       <PageHeading
-        title="Nutrition"
-        sub="Fuel, not restriction. Goals are your choice."
+        title="Fuel your progress"
+        sub="Fuel, not restriction"
         action={
           <Button onClick={() => openLog()}>
             <Plus size={16} />
@@ -181,89 +193,79 @@ export function NutritionPage() {
       </div>
 
       {view === "day" && (
-        <div className="day-strip" role="group" aria-label="Days this week">
-          {week.map((d) => (
-            <button
-              type="button"
-              key={d}
-              aria-pressed={d === date}
-              aria-label={formatDay(d, { weekday: "long", day: "numeric", month: "long" })}
-              onClick={() => setDate(d)}
-            >
-              {formatDay(d, { weekday: "short" })}
-              <strong>{Number(d.slice(8))}</strong>
-              <i className={ws.data?.logs.some((l) => l.log_date === d) ? "logged" : ""} />
-            </button>
-          ))}
-        </div>
+        <WeekRings
+          label="Days this week"
+          onSelect={setDate}
+          days={week.map((d) => {
+            const protein = totalsFor(d).protein;
+            const logged = !!ws.data?.logs.some((l) => l.log_date === d);
+            return {
+              key: d,
+              weekday: formatDay(d, { weekday: "short" }),
+              day: Number(d.slice(8)),
+              ratio: goals && goals.protein > 0 ? protein / goals.protein : logged ? 1 : 0,
+              selected: d === date,
+              label: formatDay(d, { weekday: "long", day: "numeric", month: "long" }),
+            };
+          })}
+        />
       )}
 
       <div className="detail-layout">
         <div className="detail-column">
           {view === "day" ? (
             <>
-              <Panel className="tone-lavender flex flex-col gap-3">
+              <Panel className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-base font-extrabold">Protein</h2>
-                  <Button variant="secondary" size="sm" onClick={openGoals}>
+                  <h2 className="text-[17px] font-semibold">Protein</h2>
+                  <Button variant="secondary" size="sm" className="bg-accent" onClick={openGoals}>
                     <Target size={16} />
                     Customize goals
                   </Button>
                 </div>
-                <div className="protein-number">
-                  {shown(totals.protein)}
-                  <small>g</small>
-                </div>
                 {goals && goals.protein > 0 ? (
                   <>
-                    <div
-                      className="capsules"
-                      role="progressbar"
-                      aria-label="Protein goal progress"
-                      aria-valuemin={0}
-                      aria-valuemax={goals.protein}
-                      aria-valuenow={Math.min(Math.round(totals.protein), goals.protein)}
-                    >
-                      {Array.from({ length: 10 }, (_, i) => (
-                        <i key={i}>
-                          <b
-                            style={{
-                              height: `${Math.max(0, Math.min(1, (totals.protein / goals.protein) * 10 - i)) * 100}%`,
-                            }}
-                          />
-                        </i>
-                      ))}
-                    </div>
-                    <p className="small font-bold">
-                      of {goals.protein} g personal goal ·{" "}
-                      {Math.max(0, Math.round(goals.protein - totals.protein))} g to go
+                    <Gauge
+                      value={totals.protein}
+                      total={goals.protein}
+                      label="Protein goal progress"
+                      center={`${Math.round(totals.protein)}/${goals.protein}`}
+                      caption="grams"
+                    />
+                    <p className="small text-center font-bold">
+                      {totals.protein >= goals.protein
+                        ? "Personal goal reached"
+                        : `${Math.round(goals.protein - totals.protein)} g to go`}
                     </p>
                   </>
                 ) : (
-                  <p className="small font-bold">
-                    {guest
-                      ? "Sign in to track what you eat."
-                      : "No protein goal set. Just tracking."}
-                  </p>
+                  <>
+                    <div className="protein-number text-center">
+                      {shown(totals.protein)}
+                      <small>g</small>
+                    </div>
+                    <p className="muted small text-center font-bold">
+                      {guest
+                        ? "Sign in to track what you eat."
+                        : "No protein goal set. Just tracking."}
+                    </p>
+                  </>
                 )}
               </Panel>
-              <div className="macro-tiles">
-                {(["calories", "carbs", "fat"] as const).map((key) => (
-                  <div key={key}>
-                    {metricName[key]}
-                    <strong>{shown(totals[key])}</strong>
-                    <small>
-                      {goals ? `of ${goals[key]} ${unit(key)}` : `${unit(key)} · no goal`}
-                    </small>
-                    {goals && (
-                      <Meter
-                        value={(totals[key] / (goals[key] || 1)) * 100}
-                        label={`${metricName[key]} goal progress`}
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
+              {(["calories", "carbs", "fat"] as const).map((key) => {
+                const Icon = metricIcon[key];
+                return (
+                  <ProgressCard
+                    key={key}
+                    title={metricName[key]}
+                    value={shown(totals[key])}
+                    unit={goals ? `of ${goals[key]} ${unit(key)}` : `${unit(key)} · no goal`}
+                    ratio={goals ? totals[key] / (goals[key] || 1) : null}
+                    tint={metricTint[key]}
+                    icon={<Icon size={21} />}
+                  />
+                );
+              })}
               {meals.map((category) => {
                 const items = logs.filter((l) => l.meal === category);
                 return (
@@ -356,20 +358,29 @@ export function NutritionPage() {
                   </button>
                 ))}
               </div>
-              <div className="week-chart">
+              <ul className="pill-chart">
                 {week.map((d, i) => {
                   const value = weekTotals[i] ?? 0;
+                  const tints = ["var(--lavender)", "var(--orange)", "var(--green)"];
                   return (
-                    <div key={d}>
-                      <span>{guest ? "—" : Math.round(value)}</span>
-                      <div className="bar-track" aria-hidden="true">
-                        <span style={{ height: `${(value / chartMax) * 100}%` }} />
+                    <li key={d}>
+                      {formatDay(d, { weekday: "short" })}
+                      <div>
+                        <span
+                          style={
+                            {
+                              width: `${(value / chartMax) * 100}%`,
+                              "--tint": value > 0 ? tints[i % tints.length] : "var(--secondary)",
+                            } as CSSProperties
+                          }
+                        >
+                          {guest ? "—" : Math.round(value)}
+                        </span>
                       </div>
-                      <span className="muted">{formatDay(d, { weekday: "short" })}</span>
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
               <p className="fine-print mt-3">
                 {metricName[metric]} in {unit(metric)} per day
                 {metricGoal ? ` · personal goal ${metricGoal} ${unit(metric)}` : ""}.
@@ -379,7 +390,7 @@ export function NutritionPage() {
         </div>
 
         <div className="detail-column">
-          <Panel className="tone-apricot flex flex-col gap-3">
+          <Panel className="tone-peach flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <MessageSquareText size={26} />
               {ai.data && (
@@ -403,8 +414,8 @@ export function NutritionPage() {
             </Button>
           </Panel>
           <p className="fine-print">
-            Nutrition values are estimates, not laboratory-verified measurements. Recipes, brands and
-            portions vary. Goals are optional; FitStake does not prescribe a diet.
+            Nutrition values are estimates, not laboratory-verified measurements. Recipes, brands
+            and portions vary. Goals are optional; FitStake does not prescribe a diet.
           </p>
         </div>
       </div>
@@ -464,9 +475,7 @@ export function NutritionPage() {
                 variant="outline"
                 size="icon"
                 aria-label="Fewer servings"
-                onClick={() =>
-                  setServings((s) => Math.max(0.1, Math.round((s - 0.5) * 10) / 10))
-                }
+                onClick={() => setServings((s) => Math.max(0.1, Math.round((s - 0.5) * 10) / 10))}
               >
                 <Minus size={18} />
               </Button>

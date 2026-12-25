@@ -2,14 +2,7 @@ import { useState } from "react";
 import { Building2, MapPin, Plus, Search, ShieldCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
-import {
-  Panel,
-  Pill,
-  SectionTitle,
-  Empty,
-  PageHeading,
-  LoadingCards,
-} from "./fitstake-ui";
+import { Panel, Pill, SectionTitle, Empty, PageHeading, LoadingCards } from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -38,8 +31,8 @@ export function GymsPage() {
   return (
     <div className="page-stack">
       <PageHeading
-        title="Gyms"
-        sub="Choose a gym or submit yours for a real-world review."
+        title="Find your gym"
+        sub="Choose one, or submit yours for review"
         action={
           <Button
             onClick={() => {
@@ -69,7 +62,7 @@ export function GymsPage() {
               </span>
               <div>
                 <h3>{g.name}</h3>
-                <Pill kind={g.status === "verified" ? "lime" : "apricot"}>
+                <Pill kind={g.status === "verified" ? "green" : "peach"}>
                   {g.status === "demo"
                     ? "Demo, not verified"
                     : g.status === "verified"
@@ -253,18 +246,18 @@ export function AdminPage() {
   return (
     <div className="page-stack">
       <PageHeading
-        title="Manage gym"
-        sub="Membership, approvals and private attendance reviews."
+        title="Your gym hub"
+        sub="Members, approvals and private reviews"
         action={<Pill kind="lavender">{admin ? "Administrator" : "Gym owner"}</Pill>}
       />
       <dl className="grid grid-cols-3 gap-2 m-0">
         {[
-          { label: "Your gyms", value: gyms.length, tone: "tone-lime" },
+          { label: "Your gyms", value: gyms.length, tone: "tone-green" },
           { label: "Visible members", value: ws.data.gymMembers.length, tone: "tone-lavender" },
           {
             label: "Recent verified visits",
             value: ws.data.sessions.filter((s) => s.status === "verified").length,
-            tone: "tone-apricot",
+            tone: "tone-peach",
           },
         ].map((item) => (
           <div key={item.label} className={`panel stat-tile ${item.tone}`}>

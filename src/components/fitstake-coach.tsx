@@ -264,7 +264,7 @@ export function CoachPage() {
             <Dumbbell size={21} />
           </span>
           <div className="chat-title">
-            <h1>Coach</h1>
+            <h1>Your coach</h1>
             <p>
               {status.data
                 ? status.data.configured

@@ -78,6 +78,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isActive = (to: string) =>
     to === "/" ? path === "/" : path === to || path.startsWith(to + "/");
   const signInPage = path === "/auth" || path === "/reset-password";
+  const tabTitle = tabs.find((t) => t.to !== "/" && isActive(t.to))?.label;
+  const firstName = ws.data?.profile.display_name.split(" ")[0] ?? "Athlete";
+  const initial = ws.data?.profile.display_name.slice(0, 1) || "A";
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -105,34 +108,53 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <div className="app-main">
         <header className="topbar">
-          <div className="topbar-lead">
-            {subTitle ? (
-              <>
-                <Link
-                  to={inLeague ? "/leagues" : "/"}
-                  className="icon-button"
-                  aria-label={inLeague ? "Back to leagues" : "Back to home"}
-                >
-                  <ChevronLeft size={21} />
-                </Link>
-                <span className="topbar-title">{subTitle}</span>
-              </>
-            ) : (
-              <Link to="/" aria-label="FitStake home" className="lg:hidden">
-                <Brand />
-              </Link>
-            )}
-          </div>
+          {subTitle ? (
+            <Link
+              to={inLeague ? "/leagues" : "/"}
+              className="icon-button"
+              aria-label={inLeague ? "Back to leagues" : "Back to home"}
+            >
+              <ChevronLeft size={22} />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className={`mobile-only ${ws.user ? "rounded-full" : "icon-button"}`}
+              aria-label="Open account menu"
+              onClick={() => setMenu(true)}
+            >
+              {ws.user ? <span className="avatar">{initial}</span> : <Menu size={21} />}
+            </button>
+          )}
+          {path === "/" ? (
+            <div className="topbar-hello mobile-only">
+              <span>
+                Hello <strong>{ws.user ? `${firstName}!` : "there!"}</strong>
+              </span>
+              {ws.user && balance !== undefined ? (
+                <Link to="/wallet">{rupees(Number(balance))} simulated</Link>
+              ) : (
+                <small>{ws.ready && !ws.user ? "Preview mode" : "FitStake"}</small>
+              )}
+            </div>
+          ) : (
+            <span className="topbar-title">{subTitle ?? tabTitle}</span>
+          )}
           <div className="topbar-actions">
             {ws.user && balance !== undefined && (
               <Link
                 to="/wallet"
-                className="wallet-chip"
+                className="wallet-chip desktop-only"
                 aria-label={`Simulated wallet balance ${rupees(Number(balance))}`}
               >
                 <Wallet size={16} />
                 {rupees(Number(balance))}
               </Link>
+            )}
+            {ws.ready && !ws.user && (
+              <Button className="desktop-only" onClick={() => ws.setAuthOpen(true)}>
+                Sign in
+              </Button>
             )}
             <button
               type="button"
@@ -143,29 +165,21 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Bell size={20} />
               {unread > 0 && <i />}
             </button>
-            {ws.ready && !ws.user && (
-              <Button onClick={() => ws.setAuthOpen(true)}>Sign in</Button>
-            )}
             <button
               type="button"
-              className={ws.user ? "avatar-button" : "icon-button"}
+              className={`desktop-only ${ws.user ? "rounded-full" : "icon-button"}`}
               aria-label="Open account menu"
               onClick={() => setMenu(true)}
             >
-              {ws.user ? (
-                <span className="avatar">{ws.data?.profile.display_name.slice(0, 1) || "A"}</span>
-              ) : (
-                <Menu size={20} />
-              )}
+              {ws.user ? <span className="avatar">{initial}</span> : <Menu size={21} />}
             </button>
           </div>
         </header>
         <main className="page-content">
-          {ws.ready && !ws.user && !signInPage && (
+          {ws.ready && !ws.user && !signInPage && path !== "/coach" && (
             <div className="guest-banner">
               <p>
-                <strong>Preview.</strong> Demo content is labelled and never counts as verified
-                attendance.
+                <strong>Preview.</strong> Demo content never counts as attendance.
               </p>
               <Button variant="secondary" onClick={() => ws.setAuthOpen(true)}>
                 Make it yours
@@ -197,15 +211,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <nav className="bottom-nav" aria-label="Mobile navigation">
         {tabs.map((n) => (
-          <Link
-            key={n.to}
-            to={n.to}
-            className={`tab ${n.to === "/attendance" ? "tab-checkin" : ""} ${isActive(n.to) ? "active" : ""}`}
-          >
-            <span className="tab-icon">
-              <n.icon size={21} />
-            </span>
-            {n.label}
+          <Link key={n.to} to={n.to} className={`tab ${isActive(n.to) ? "active" : ""}`}>
+            <n.icon size={22} />
+            <span>{n.label}</span>
           </Link>
         ))}
       </nav>

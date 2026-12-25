@@ -18,8 +18,9 @@ import {
   FieldSelect,
   Empty,
   PageHeading,
-  Segments,
   LoadingCards,
+  WeekRings,
+  Gauge,
 } from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -31,6 +32,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { today } from "@/lib/fitness";
 
 const statusNames: Record<string, string> = {
   active: "In progress",
@@ -41,7 +43,7 @@ const statusNames: Record<string, string> = {
 };
 const statusKinds: Record<string, string> = {
   active: "lavender",
-  verified: "lime",
+  verified: "green",
   pending_review: "warning",
   incomplete: "warning",
   rejected: "danger",
@@ -234,49 +236,78 @@ export function AttendancePage() {
       note: active ? "Pending your exit" : "",
     },
   ];
+  const todayDate = today();
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(todayDate + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + i);
+    const iso = d.toISOString().slice(0, 10);
+    const onDay = mine.filter(
+      (s) =>
+        new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(
+          new Date(s.started_at),
+        ) === iso,
+    );
+    const done = onDay.some((s) => s.status === "verified");
+    const waiting = onDay.some((s) => s.status === "active" || s.status === "pending_review");
+    const name = d.toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" });
+    return {
+      key: iso,
+      weekday: name,
+      day: d.getUTCDate(),
+      ratio: done ? 1 : waiting ? 0.5 : 0,
+      selected: iso === todayDate,
+      label: `${name} ${d.getUTCDate()}${done ? ", verified visit" : waiting ? ", visit not yet verified" : ", no verified visit"}`,
+    };
+  });
   return (
     <div className="page-stack">
-      <PageHeading title="Check-in" sub="Two photos. One gym. A commitment kept." />
+      <PageHeading
+        title={active ? "Keep going, you’re in" : "Ready when you are"}
+        sub="Two photos · one gym"
+      />
+      <WeekRings days={week} label="Visits this week" />
       <div className="detail-layout">
         <div className="detail-column">
-          <Panel className={`status-card ${active ? "tone-forest" : "tone-lime"}`}>
-            <div className="pill-row">
-              <Pill kind="white">{active ? "Session in progress" : "No active session"}</Pill>
+          <Panel className={`status-card ${active ? "" : "tone-lavender"}`}>
+            <div className="pill-row justify-center">
+              <Pill kind={active ? "green" : "white"}>
+                {active ? "Session in progress" : "No active session"}
+              </Pill>
             </div>
             {active ? (
               <>
-                <h2 className="break-words">
+                <h2 className="break-words text-center">
                   {gyms.find((g) => g.id === active.gym_id)?.name ?? "Your gym"}
                 </h2>
-                <div className="timer" role="timer" aria-label="Elapsed session time">
-                  {String(Math.floor(elapsed / 3600)).padStart(2, "0")}:
-                  {String(Math.floor((elapsed % 3600) / 60)).padStart(2, "0")}:
-                  {String(elapsed % 60).padStart(2, "0")}
-                </div>
-                <Segments
-                  value={Math.min(elapsed / 60, active.min_minutes)}
+                <Gauge
+                  value={elapsed / 60}
                   total={active.min_minutes}
                   label="Minimum session time"
+                  center={
+                    <span role="timer" aria-label="Elapsed session time">
+                      {String(Math.floor(elapsed / 3600)).padStart(2, "0")}:
+                      {String(Math.floor((elapsed % 3600) / 60)).padStart(2, "0")}:
+                      {String(elapsed % 60).padStart(2, "0")}
+                    </span>
+                  }
+                  caption="elapsed"
                 />
-                <p className="font-bold">
+                <p className="text-center font-bold">
                   {minimumReached
                     ? "Minimum time reached. Capture your exit photo."
                     : `${minutesLeft} of ${active.min_minutes} minutes to go.`}
                 </p>
-                <p className="muted small">
-                  Started {new Date(active.started_at).toLocaleTimeString("en-IN")} · calculated from
-                  your saved start time.
+                <p className="muted small text-center">
+                  Started {new Date(active.started_at).toLocaleTimeString("en-IN")} · calculated
+                  from your saved start time.
                 </p>
               </>
             ) : (
-              <>
-                <h2>Ready when you are.</h2>
-                <p className="muted">
-                  {last
-                    ? `Last visit: ${statusNames[last.status] ?? last.status} on ${new Date(last.started_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}.`
-                    : "You have no recorded visits yet."}
-                </p>
-              </>
+              <p className="text-center font-semibold">
+                {last
+                  ? `Last visit: ${statusNames[last.status] ?? last.status} on ${new Date(last.started_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}.`
+                  : "You have no recorded visits yet."}
+              </p>
             )}
           </Panel>
 
@@ -334,10 +365,7 @@ export function AttendancePage() {
 
         <div className="detail-column">
           <Panel>
-            <SectionTitle
-              title="Attendance history"
-              caption="Recent sessions and appeal status."
-            />
+            <SectionTitle title="Attendance history" caption="Recent sessions and appeal status." />
             {mine.length ? (
               <div className="list">
                 {mine.map((s) => (

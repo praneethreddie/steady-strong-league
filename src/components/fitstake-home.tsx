@@ -1,21 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import {
-  Building2,
-  Check,
-  ChevronRight,
-  Dumbbell,
-  Flame,
-  MapPin,
-  ScanLine,
-  Timer,
-  Utensils,
-} from "lucide-react";
+import { Building2, ChevronRight, Dumbbell, Flame, ScanLine, Trophy, Utensils } from "lucide-react";
 import { useFitStake } from "./fitstake-provider";
-import { Panel, Pill, SectionTitle, Empty, Meter, Segments, LoadingCards } from "./fitstake-ui";
+import {
+  Panel,
+  Pill,
+  Empty,
+  LoadingCards,
+  MiniBars,
+  MiniLine,
+  ProgressCard,
+  WeekRings,
+} from "./fitstake-ui";
 import { FormatMark, leagueProgressLabel } from "./fitstake-leagues";
-import { Button } from "@/components/ui/button";
 import { rupees, today } from "@/lib/fitness";
-import morning from "@/assets/morning.asset.json";
+import runner from "@/assets/runner.asset.json";
+import lifter from "@/assets/lifter.asset.json";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -56,7 +55,6 @@ export function HomePage() {
   const todaySessions = mySessions.filter((s) => dayInIndia(s.started_at) === todayDate);
   const rest = active?.schedule_days.length ? !active.schedule_days.includes(weekday) : false;
   const gymName = data?.gyms.find((g) => g.id === profile?.gym_id)?.name;
-  const minMinutes = activeSession?.min_minutes ?? active?.min_minutes ?? 30;
 
   const visit = (() => {
     if (guest)
@@ -127,197 +125,173 @@ export function HomePage() {
     )
     .slice(0, 3);
 
+  const lastSevenDays = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(todayDate + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() - 6 + i);
+    return d.toISOString().slice(0, 10);
+  });
+  const proteinByDay = lastSevenDays.map((day) =>
+    (data?.logs.filter((l) => l.log_date === day) ?? []).reduce(
+      (sum, l) => sum + Number(l.food_items?.protein ?? 0) * l.servings,
+      0,
+    ),
+  );
+  const minutesByDay = lastSevenDays.map((day) =>
+    mySessions
+      .filter((s) => s.status === "verified" && s.ended_at && dayInIndia(s.started_at) === day)
+      .reduce(
+        (sum, s) =>
+          sum + (new Date(s.ended_at ?? 0).getTime() - new Date(s.started_at).getTime()) / 60000,
+        0,
+      ),
+  );
+  const gymMinutes = Math.round(minutesByDay.reduce((a, b) => a + b, 0));
+  const week = weekdays.map((name, i) => {
+    const date = new Date(todayDate + "T00:00:00Z");
+    date.setUTCDate(date.getUTCDate() - weekday + i + 1);
+    const iso = date.toISOString().slice(0, 10);
+    const onDay = mySessions.filter((s) => dayInIndia(s.started_at) === iso);
+    const done = onDay.some((s) => s.status === "verified");
+    const waiting = onDay.some((s) => s.status === "active" || s.status === "pending_review");
+    const planned = !!active?.schedule_days.includes(i + 1);
+    return {
+      key: iso,
+      weekday: name,
+      day: date.getUTCDate(),
+      ratio: done ? 1 : waiting ? 0.5 : 0,
+      selected: i + 1 === weekday,
+      label: `${name} ${date.getUTCDate()}${done ? ", verified visit" : waiting ? ", visit not yet verified" : planned ? ", planned workout" : ", no visit"}`,
+    };
+  });
+
   return (
     <div className="page-stack">
-      <div className="greeting">
-        <p>
-          {new Intl.DateTimeFormat("en-IN", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            timeZone: "Asia/Kolkata",
-          }).format(new Date())}
-        </p>
-        <h1>{guest ? "Show up, together." : `Hi, ${profile?.display_name ?? "Athlete"}`}</h1>
-      </div>
-
+      <h1 className="sr-only">Home</h1>
       <div className="home-grid">
         <div className="home-column">
-          <Panel className="checkin-card">
-            <div className="checkin-photo">
-              <img
-                src={morning.url}
-                alt="A person tying their shoe beside kettlebells in a sunlit gym"
-                width={1280}
-                height={853}
-                fetchPriority="high"
-              />
-              <Pill kind="white">{visit.pill}</Pill>
-            </div>
-            <div className="checkin-body">
-              <h2>{visit.title}</h2>
-              <p>{visit.text}</p>
-              {!guest && (
-                <div className="checkin-meta">
-                  <span>
-                    <Timer size={16} />
-                    {minMinutes} min minimum
-                  </span>
-                  <span>
-                    <MapPin size={16} />
-                    {gymName ?? "No gym chosen"}
-                  </span>
-                </div>
-              )}
-              {guest ? (
-                <Button variant="secondary" size="lg" onClick={() => ws.setAuthOpen(true)}>
-                  <ScanLine size={18} />
-                  Sign in to check in
-                </Button>
-              ) : (
-                <Link to="/attendance" className="light-link">
-                  <ScanLine size={18} />
-                  {activeSession
-                    ? "Continue session"
-                    : todaySessions.length
-                      ? "View check-in"
-                      : "Check in at gym"}
-                </Link>
-              )}
-            </div>
-          </Panel>
-
-          <Panel>
-            <SectionTitle
-              title="This week"
-              caption={
-                guest
-                  ? "Your visits appear here after you sign in."
-                  : `${stats["verified"] ?? 0} verified visits all time`
-              }
-              action={
-                guest ? undefined : (
-                  <Pill kind={weekly >= goal ? "lime" : "neutral"}>
-                    {weekly} of {goal} visits
-                  </Pill>
-                )
-              }
-            />
-            <div className="week-strip">
-              {weekdays.map((day, i) => {
-                const date = new Date(todayDate + "T00:00:00Z");
-                date.setUTCDate(date.getUTCDate() - weekday + i + 1);
-                const iso = date.toISOString().slice(0, 10);
-                const done = mySessions.some(
-                  (s) => s.status === "verified" && dayInIndia(s.started_at) === iso,
-                );
-                const planned = !!active?.schedule_days.includes(i + 1);
-                return (
-                  <div
-                    key={day}
-                    className={`bead ${done ? "done" : planned ? "planned" : ""} ${i + 1 === weekday ? "today" : ""}`}
-                  >
-                    <span aria-hidden="true">{day}</span>
-                    <span aria-hidden="true">
-                      {done ? <Check size={16} /> : date.getUTCDate()}
-                    </span>
-                    <span className="sr-only">
-                      {day} {date.getUTCDate()}
-                      {done ? ", verified visit" : planned ? ", planned workout" : ""}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </Panel>
-
+          <div className="section-head">
+            <h2>Today stats</h2>
+            <Link to="/nutrition">See all</Link>
+          </div>
           <div className="duo-grid">
-            <Link to="/nutrition" className="panel tone-lavender stat-tile">
+            <Link to="/nutrition" className="panel stat-tile">
               <span>
-                <Utensils size={16} />
-                Protein today
+                <Utensils size={18} className="text-leaf" />
+                Protein
               </span>
+              <MiniBars values={proteinByDay} className="text-leaf" />
               <strong className="big-number">
                 {guest ? "—" : Math.round(protein)}
                 {!guest && <small>g</small>}
               </strong>
-              {proteinGoal > 0 && (
-                <Meter value={(protein / proteinGoal) * 100} label="Protein goal progress" />
-              )}
               <p className="muted">
                 {guest
-                  ? "Sign in to track meals"
+                  ? "Sign in to track"
                   : proteinGoal > 0
                     ? `of ${proteinGoal} g · ${Math.round(calories)} kcal`
-                    : `${Math.round(calories)} kcal logged`}
+                    : `${Math.round(calories)} kcal today`}
               </p>
             </Link>
-            <Link to="/leagues" className="panel tone-apricot stat-tile">
+            <Link to="/attendance" className="panel stat-tile">
               <span>
-                {scheduled ? <Flame size={16} /> : <Dumbbell size={16} />}
-                {scheduled ? "Streak" : "Weekly visits"}
+                <Dumbbell size={18} />
+                Gym time
               </span>
+              <MiniLine values={minutesByDay} className="text-yellow" />
               <strong className="big-number">
-                {guest ? "—" : scheduled ? Number(progress["streak"] ?? 0) : weekly}
-                {!guest && <small>{scheduled ? "days" : "verified"}</small>}
+                {guest ? "—" : gymMinutes}
+                {!guest && <small>min</small>}
               </strong>
-              <p className="muted">
-                {guest
-                  ? "Sign in to build a streak"
-                  : rank
-                    ? `League rank #${rank}`
-                    : active
-                      ? "Rest days don’t break it"
-                      : "No league joined"}
-              </p>
+              <p className="muted">{guest ? "Sign in to track" : "Verified, last 7 days"}</p>
             </Link>
           </div>
+
+          <section className="challenge-card">
+            <div className="challenge-copy">
+              <span>{gymName ?? "Gym check-in"}</span>
+              <h2>Daily Check-in</h2>
+              <Pill>{visit.pill}</Pill>
+              <p>{visit.text}</p>
+              {guest ? (
+                <button
+                  type="button"
+                  className="challenge-action"
+                  onClick={() => ws.setAuthOpen(true)}
+                >
+                  <ScanLine size={18} />
+                  Sign in
+                </button>
+              ) : (
+                <Link to="/attendance" className="challenge-action">
+                  <ScanLine size={18} />
+                  {activeSession ? "Continue" : todaySessions.length ? "View" : "Check in"}
+                </Link>
+              )}
+            </div>
+            <img
+              className="challenge-art"
+              src={runner.url}
+              alt=""
+              width={507}
+              height={640}
+              fetchPriority="high"
+            />
+          </section>
+
+          <Panel>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[17px] font-semibold">This week</h2>
+              {!guest && (
+                <Pill kind={weekly >= goal ? "green" : "neutral"}>
+                  {weekly} of {goal} visits
+                </Pill>
+              )}
+            </div>
+            <WeekRings days={week} label="Visits this week" />
+            {guest && (
+              <p className="muted small mt-3 text-center">
+                Your visits appear here after you sign in.
+              </p>
+            )}
+          </Panel>
         </div>
 
         <div className="home-column">
-          <Panel>
-            <SectionTitle
-              title="Your league"
-              action={
-                active ? (
-                  <Link to="/leagues/$id" params={{ id: active.id }} className="text-link">
-                    Details <ChevronRight size={16} />
-                  </Link>
-                ) : undefined
-              }
-            />
-            {active ? (
-              <div className="flex flex-col gap-3">
-                <div className="league-card-head">
-                  <FormatMark format={active.format} />
-                  <div>
-                    <h3 className="text-base font-extrabold break-words">{active.name}</h3>
-                    <p className="muted small">{leagueProgressLabel(active)}</p>
-                  </div>
-                  {active.demo && <Pill kind="apricot">Demo</Pill>}
-                </div>
-                {hasProgress && required > 0 && (
-                  <>
-                    <Segments value={visits} total={required} label="League sessions verified" />
-                    <p className="small font-bold">
-                      {visits} of {required} required sessions verified
-                    </p>
-                  </>
-                )}
-                <dl className="fact-grid">
-                  <div>
-                    <dt>Your commitment</dt>
-                    <dd>{rupees(active.deposit_paise)}</dd>
-                    <dt>simulated</dt>
-                  </div>
-                  <div>
-                    <dt>Reward pool estimate</dt>
-                    <dd>{rupees(active.deposit_paise * committed)}</dd>
-                    <dt>simulated</dt>
-                  </div>
-                </dl>
+          <div className="section-head">
+            <h2>Your league</h2>
+            <Link to="/leagues">See all</Link>
+          </div>
+          {active ? (
+            <ProgressCard
+              title={active.name}
+              value={hasProgress && required > 0 ? `${visits}/${required}` : "0"}
+              unit="sessions"
+              ratio={hasProgress && required > 0 ? visits / required : 0}
+              tint="var(--primary)"
+              icon={<Trophy size={21} />}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="muted small font-bold">
+                  {leagueProgressLabel(active)}
+                  {active.demo ? " · Demo" : ""}
+                </span>
+                <Link to="/leagues/$id" params={{ id: active.id }} className="text-link">
+                  Details <ChevronRight size={16} />
+                </Link>
               </div>
-            ) : (
+              <dl className="fact-grid">
+                <div>
+                  <dt>Commitment (simulated)</dt>
+                  <dd>{rupees(active.deposit_paise)}</dd>
+                </div>
+                <div>
+                  <dt>Pool estimate (simulated)</dt>
+                  <dd>{rupees(active.deposit_paise * committed)}</dd>
+                </div>
+              </dl>
+            </ProgressCard>
+          ) : (
+            <Panel>
               <Empty
                 title="No active league yet"
                 body="Join a challenge to see your schedule and reward progress here."
@@ -327,18 +301,30 @@ export function HomePage() {
                   </Link>
                 }
               />
-            )}
-          </Panel>
+            </Panel>
+          )}
+          {!guest && (
+            <ProgressCard
+              title={scheduled ? "Streak" : "Weekly visits"}
+              value={scheduled ? Number(progress["streak"] ?? 0) : `${weekly}/${goal}`}
+              unit={scheduled ? "days" : "verified"}
+              ratio={goal > 0 ? weekly / goal : 0}
+              tint="var(--orange)"
+              icon={<Flame size={21} />}
+            >
+              <p className="muted small">
+                {scheduled ? `${weekly} of ${goal} visits this week · ` : ""}
+                {rank ? `League rank #${rank} · ` : ""}
+                {stats["verified"] ?? 0} verified all time
+              </p>
+            </ProgressCard>
+          )}
 
+          <div className="section-head">
+            <h2>Open to join</h2>
+            <Link to="/leagues">See all</Link>
+          </div>
           <Panel>
-            <SectionTitle
-              title="Open to join"
-              action={
-                <Link to="/leagues" className="text-link">
-                  See all <ChevronRight size={16} />
-                </Link>
-              }
-            />
             {joinable.length ? (
               <div className="list">
                 {joinable.map((l) => (
@@ -363,15 +349,14 @@ export function HomePage() {
             )}
           </Panel>
 
-          <Link to="/coach" className="panel tone-lime shortcut">
-            <span className="row-icon">
-              <Dumbbell size={21} />
+          <Link to="/coach" className="panel art-card">
+            <span>
+              <span className="text-[19px] font-semibold">Ask your coach</span>
+              <span className="muted small">English, తెలుగు, हिन्दी and 3 more</span>
             </span>
-            <span className="row-body">
-              <span className="block font-extrabold">Ask your coach</span>
-              <span className="small block">English, తెలుగు, हिन्दी and 3 more</span>
+            <span>
+              <img src={lifter.url} alt="" width={549} height={640} loading="lazy" />
             </span>
-            <ChevronRight size={20} />
           </Link>
           <Link to="/gyms" className="panel shortcut">
             <span className="row-icon">

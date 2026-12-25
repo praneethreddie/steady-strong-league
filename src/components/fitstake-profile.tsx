@@ -91,15 +91,26 @@ export function ProfilePage() {
         </Panel>
       </div>
     );
-  if (!ws.data)
-    return ws.loadFailed ? null : <LoadingCards label="Loading your profile" />;
+  if (!ws.data) return ws.loadFailed ? null : <LoadingCards label="Loading your profile" />;
   const balance = Number((ws.data.stats as Record<string, number> | undefined)?.["balance"] ?? 0);
   const links = [
     { to: "/wallet" as const, label: "Simulated wallet", hint: rupees(balance), icon: Wallet },
     { to: "/gyms" as const, label: "Gyms", hint: "Find or submit your gym", icon: Building2 },
-    { to: "/attendance" as const, label: "Attendance history", hint: "Visits and appeals", icon: ScanLine },
+    {
+      to: "/attendance" as const,
+      label: "Attendance history",
+      hint: "Visits and appeals",
+      icon: ScanLine,
+    },
     ...(ws.data.roles.length
-      ? [{ to: "/admin" as const, label: "Manage gym", hint: "Authorized tools", icon: ShieldCheck }]
+      ? [
+          {
+            to: "/admin" as const,
+            label: "Manage gym",
+            hint: "Authorized tools",
+            icon: ShieldCheck,
+          },
+        ]
       : []),
   ];
   return (
@@ -130,38 +141,38 @@ export function ProfilePage() {
                 <label className="outline-link cursor-pointer focus-within:ring-2 focus-within:ring-ring">
                   <Camera size={16} />
                   Change photo
-                <input
-                  className="sr-only"
-                  type="file"
-                  aria-label="Profile photo"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file || !ws.user) return;
-                    if (
-                      file.size > 3000000 ||
-                      !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-                    ) {
-                      toast.error("Choose a JPG, PNG or WebP image under 3 MB.");
-                      return;
-                    }
-                    const path =
-                      ws.user.id +
-                      "/" +
-                      crypto.randomUUID() +
-                      "." +
-                      (file.type.split("/")[1] ?? "jpg");
-                    const upload = await supabase.storage
-                      .from("avatars")
-                      .upload(path, file, { contentType: file.type });
-                    if (upload.error) {
-                      toast.error("Photo upload failed. Try again.");
-                      return;
-                    }
-                    await ws.run({ action: "avatar", path });
-                    toast.success("Profile photo updated");
-                  }}
-                />
+                  <input
+                    className="sr-only"
+                    type="file"
+                    aria-label="Profile photo"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file || !ws.user) return;
+                      if (
+                        file.size > 3000000 ||
+                        !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+                      ) {
+                        toast.error("Choose a JPG, PNG or WebP image under 3 MB.");
+                        return;
+                      }
+                      const path =
+                        ws.user.id +
+                        "/" +
+                        crypto.randomUUID() +
+                        "." +
+                        (file.type.split("/")[1] ?? "jpg");
+                      const upload = await supabase.storage
+                        .from("avatars")
+                        .upload(path, file, { contentType: file.type });
+                      if (upload.error) {
+                        toast.error("Photo upload failed. Try again.");
+                        return;
+                      }
+                      await ws.run({ action: "avatar", path });
+                      toast.success("Profile photo updated");
+                    }}
+                  />
                 </label>
                 <p className="muted small mt-1">Optional · stays private</p>
               </div>
@@ -332,7 +343,7 @@ export function ProfilePage() {
               ))}
             </div>
           </Panel>
-          <Panel className="tone-lavender form-stack">
+          <Panel className="tone-peach form-stack">
             <ShieldCheck size={24} />
             <h2 className="text-base font-extrabold">Your privacy is part of the plan</h2>
             <p className="small">
@@ -372,10 +383,10 @@ export function WalletPage() {
     return ws.loadFailed ? null : <LoadingCards label="Loading your simulated wallet" />;
   return (
     <div className="page-stack">
-      <PageHeading title="Wallet" sub="No cards. No real money. Just accountability." />
+      <PageHeading title="Your demo credits" sub="No cards. No real money." />
       <div className="detail-layout">
         <div className="detail-column">
-          <Panel className="tone-forest balance-card">
+          <Panel className="tone-primary balance-card">
             <Pill kind="white">100% simulated</Pill>
             <span className="label">Available demo balance</span>
             <span className="protein-number">{rupees(Number(stats["balance"] ?? 0))}</span>
@@ -394,8 +405,8 @@ export function WalletPage() {
           </Panel>
           <div className="duo-grid">
             {[
-              { label: "Locked", key: "locked", icon: Lock, tone: "tone-apricot" },
-              { label: "Rewards", key: "rewards", icon: Gift, tone: "tone-lime" },
+              { label: "Locked", key: "locked", icon: Lock, tone: "tone-lavender" },
+              { label: "Rewards", key: "rewards", icon: Gift, tone: "tone-green" },
             ].map((item) => (
               <Panel key={item.key} className={`${item.tone} stat-tile`}>
                 <span>
@@ -478,14 +489,29 @@ export function WalletPage() {
             ))}
           </div>
           <p className="notice">Trial only · this is not a real payment.</p>
-          <Button size="lg" className="h-auto whitespace-normal" disabled={ws.pending || !ws.data} onClick={async () => {
-            try {
-              await ws.run({ action: "trialCredits", amount: creditAmount as 50000 | 100000 | 250000, request_id: creditRequest });
-              setCreditsOpen(false);
-              toast.success(rupees(creditAmount) + " simulated trial credits added. No real money charged.");
-            } catch { /* The workspace displays the error; keep the request ID for a safe retry. */ }
-          }}>
-            {ws.pending ? "Adding simulated credits…" : "Add " + rupees(creditAmount) + " · simulated trial money"}
+          <Button
+            size="lg"
+            className="h-auto whitespace-normal"
+            disabled={ws.pending || !ws.data}
+            onClick={async () => {
+              try {
+                await ws.run({
+                  action: "trialCredits",
+                  amount: creditAmount as 50000 | 100000 | 250000,
+                  request_id: creditRequest,
+                });
+                setCreditsOpen(false);
+                toast.success(
+                  rupees(creditAmount) + " simulated trial credits added. No real money charged.",
+                );
+              } catch {
+                /* The workspace displays the error; keep the request ID for a safe retry. */
+              }
+            }}
+          >
+            {ws.pending
+              ? "Adding simulated credits…"
+              : "Add " + rupees(creditAmount) + " · simulated trial money"}
           </Button>
         </DialogContent>
       </Dialog>
@@ -540,7 +566,11 @@ export function ResetPasswordPage() {
           <Button size="lg">Update password</Button>
         </form>
       )}
-      {message && <p role="status" className="notice">{message}</p>}
+      {message && (
+        <p role="status" className="notice">
+          {message}
+        </p>
+      )}
       <Link to="/" className="text-link">
         Return home
       </Link>

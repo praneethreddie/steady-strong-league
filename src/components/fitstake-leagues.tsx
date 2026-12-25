@@ -18,7 +18,16 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
-import { Panel, Pill, SectionTitle, FieldSelect, Empty, Meter, PageHeading } from "./fitstake-ui";
+import {
+  Panel,
+  Pill,
+  SectionTitle,
+  FieldSelect,
+  Empty,
+  Meter,
+  PageHeading,
+  Gauge,
+} from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -50,6 +59,12 @@ const statusNames: Record<string, string> = {
   under_review: "Under review",
   completed: "Completed",
   cancelled: "Cancelled",
+};
+const formatTones: Record<string, string> = {
+  public: "tone-peach",
+  private: "tone-lavender",
+  "1v1": "tone-green",
+  gym: "tone-primary",
 };
 const isClosed = (status: string) => status === "completed" || status === "cancelled";
 
@@ -167,8 +182,8 @@ export function LeaguesPage({
   return (
     <div className="page-stack">
       <PageHeading
-        title="Leagues"
-        sub="Commit together. All deposits are simulated."
+        title="Find your challenge"
+        sub="Commit together · simulated deposits"
         action={
           <Button
             onClick={() => {
@@ -233,7 +248,8 @@ export function LeaguesPage({
                 type="button"
                 key={t.value}
                 aria-pressed={
-                  filter === t.value || (t.value === "all" && !["public", "private"].includes(filter))
+                  filter === t.value ||
+                  (t.value === "all" && !["public", "private"].includes(filter))
                 }
                 onClick={() => onFilter(t.value)}
               >
@@ -261,17 +277,17 @@ export function LeaguesPage({
             ws.data?.members.filter((m) => m.league_id === l.id && m.status === "joined").length ??
             0;
           return (
-            <Panel className="league-card" key={l.id}>
+            <Panel className={`league-card ${formatTones[l.format] ?? ""}`} key={l.id}>
               <div className="league-card-head">
                 <FormatMark format={l.format} />
                 <div>
                   <h3>{l.name}</h3>
                   <div className="pill-row mt-1">
-                    <Pill kind="neutral">{formatNames[l.format] ?? l.format}</Pill>
-                    <Pill kind={l.status === "cancelled" ? "danger" : "lime"}>
+                    <Pill kind="white">{formatNames[l.format] ?? l.format}</Pill>
+                    <Pill kind={l.status === "cancelled" ? "danger" : "white"}>
                       {statusNames[l.status] ?? l.status}
                     </Pill>
-                    {l.demo && <Pill kind="apricot">Demo league</Pill>}
+                    {l.demo && <Pill kind="white">Demo league</Pill>}
                   </div>
                 </div>
               </div>
@@ -298,12 +314,12 @@ export function LeaguesPage({
               <div className="card-footer">
                 <span className="muted small flex items-center gap-1.5">
                   <Users size={16} />
-                  {ws.user
+                  {ws.data
                     ? `${joinedCount} of ${l.max_members} joined`
                     : `Up to ${l.max_members} people`}
-                  {membership(l.id)?.status === "joined" && <Pill kind="lavender">You’re in</Pill>}
+                  {membership(l.id)?.status === "joined" && <Pill kind="white">You’re in</Pill>}
                 </span>
-                <Link to="/leagues/$id" params={{ id: l.id }} className="outline-link">
+                <Link to="/leagues/$id" params={{ id: l.id }} className="light-link">
                   View challenge <ChevronRight size={16} />
                 </Link>
               </div>
@@ -776,14 +792,8 @@ export function LeagueDetail({ id }: { id: string }) {
         : today() > league.start_date
           ? "Joining closed when the league started."
           : "";
-  const tone =
-    league.format === "private"
-      ? "tone-lavender"
-      : league.format === "1v1"
-        ? "tone-apricot"
-        : league.format === "gym"
-          ? "tone-forest"
-          : "tone-lime";
+  const tone = formatTones[league.format] ?? "tone-peach";
+  const mine = standings.find((s) => s.user_id === ws.user?.id);
   return (
     <div className="page-stack">
       <Panel className={`${tone} flex flex-col gap-3`}>
@@ -981,6 +991,18 @@ export function LeagueDetail({ id }: { id: string }) {
             )}
             <p className="fine-print text-center">No real money. No payment details.</p>
           </Panel>
+          {mine && Number(mine.required) > 0 && (
+            <Panel className="flex flex-col gap-3">
+              <h2 className="text-[17px] font-semibold">Your progress</h2>
+              <Gauge
+                value={Number(mine.visits)}
+                total={Number(mine.required)}
+                label="Your required sessions"
+                center={`${mine.visits}/${mine.required}`}
+                caption="sessions verified"
+              />
+            </Panel>
+          )}
           {owner && (
             <Panel className="form-stack">
               <SectionTitle title="Organizer controls" />

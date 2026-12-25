@@ -15,3 +15,8 @@
 - [ ] External: real gym approval, physical camera/GPS and email-inbox verification
 
 - [x] Simulated trial credits: clear confirmation, saved balance and duplicate-safe requests verified
+
+## Mobile redesign (draft)
+- [x] Light mobile-first redesign of every screen; checked at 320–430, 768 and 1440 widths
+- [x] Look matched to the linked Paperpillar Dribbble fitness shot, with own artwork, logo and icons
+- [ ] External: camera check-in pop-up on a real phone and gym (not exercised in the redesign checks)
