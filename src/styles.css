@@ -2158,7 +2158,12 @@
   font-size: 12px;
   font-weight: 800;
   line-height: 1.4;
-  white-space: nowrap;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 32px));
+  overflow-wrap: anywhere;
+}
+.coach-greeting[hidden] {
+  display: none;
 }
 @keyframes companion-breathe {
   0%,

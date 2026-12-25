@@ -1,19 +1,17 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Maximize2, X } from "lucide-react";
 import companion from "@/assets/gorilla-companion.asset.json";
 import { CoachPage } from "./fitstake-coach";
+import { CoachGreeting } from "./fitstake-coach-greeting";
+import { useFitStake } from "./fitstake-provider";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 export function CoachWidget() {
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
-  const [greeting, setGreeting] = useState(true);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setTimeout(() => setGreeting(false), 5000);
-    return () => clearTimeout(timer);
-  }, []);
+  const { data, user, ready, loadFailed } = useFitStake();
+  const firstName = data?.profile.display_name.trim().split(/\s+/)[0];
   return (
     <Popover
       open={open}
@@ -23,16 +21,15 @@ export function CoachWidget() {
       }}
     >
       <div className="coach-companion">
-        {greeting && !open && (
-          <button
-            type="button"
-            className="coach-greeting"
-            aria-label="Dismiss coach greeting"
-            onClick={() => setGreeting(false)}
-          >
-            Meet your coach!
-          </button>
-        )}
+        <CoachGreeting
+          name={firstName}
+          ready={ready && (!user || !!data || loadFailed)}
+          hidden={open}
+          onAsk={() => {
+            setOpen(true);
+            setOpened(true);
+          }}
+        />
         <PopoverTrigger asChild>
           <button type="button" className="coach-launcher" aria-label="Open fitness coach">
             <img src={companion.url} width={58} height={72} alt="" />
