@@ -19,6 +19,8 @@
 
 ## Mobile redesign (draft)
 
+- [x] Ringo Sarvam-only Listen/Stop: live playback, stop/replay and 320/390/430/1280 layouts checked; no native audio bar or download menu; 34 tests passed
+
 - [x] Ringo naming, Ask Ringo bubble, four navigation tabs and attribution-only Sarvam display; first-use privacy confirmation checked
 
 - [x] Bottom-right coach chat: checked at 320, 375, 390, 430, 768 and 1440 widths

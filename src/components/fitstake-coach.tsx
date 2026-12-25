@@ -6,6 +6,7 @@ import {
   ChartNoAxesColumn,
   Globe,
   Lightbulb,
+  LoaderCircle,
   Mic,
   ShieldCheck,
   Square,
@@ -36,7 +37,8 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
-import { getAiStatus, sendCoachMessage, speakText, transcribeSpeech } from "@/lib/sarvam.functions";
+import { getAiStatus, sendCoachMessage, transcribeSpeech } from "@/lib/sarvam.functions";
+import { useCoachVoice } from "./fitstake-coach-voice";
 import { languages, today } from "@/lib/fitness";
 import { leagueTiming } from "@/lib/coach-context";
 
@@ -123,15 +125,14 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
   const [picked, setLanguage] = useState<string | null>(null);
   const language = picked ?? ws.data?.profile.language ?? "en-IN";
   const { requestPermission, permissionDialog } = useSarvamPermission();
+  const voice = useCoachVoice(requestPermission);
   const [about, setAbout] = useState(false);
   const [ideas, setIdeas] = useState(false);
   const [recording, setRecording] = useState(false);
-  const [audio, setAudio] = useState("");
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const send = useServerFn(sendCoachMessage);
-  const speak = useServerFn(speakText);
   const transcribe = useServerFn(transcribeSpeech);
   const mutation = useMutation({
     mutationFn: (question: string) =>
@@ -160,18 +161,6 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
     if (!question || mutation.isPending || !ws.requireAccount()) return;
     if (!(await requestPermission())) return;
     mutation.mutate(question);
-  };
-  const listen = async (content: string) => {
-    if (!(await requestPermission())) return;
-    try {
-      const r = await speak({
-        data: { text: content.slice(0, 2000), language: language as "en-IN", consent: true },
-      });
-      if (r.setupRequired) toast.info("Speech playback requires Sarvam setup.");
-      else setAudio("data:audio/wav;base64," + r.audio);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Playback unavailable");
-    }
   };
   const record = async () => {
     if (!ws.requireAccount()) return;
@@ -312,10 +301,22 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
                     <button
                       type="button"
                       className="listen-button"
-                      onClick={() => void listen(m.content)}
+                      disabled={voice.pending !== null}
+                      aria-pressed={voice.active === m.id}
+                      onClick={() => void voice.listen(m.id, m.content, m.language ?? language)}
                     >
-                      <Volume2 size={16} />
-                      Listen
+                      {voice.pending === m.id ? (
+                        <LoaderCircle size={16} className="animate-spin" />
+                      ) : voice.active === m.id ? (
+                        <Square size={16} />
+                      ) : (
+                        <Volume2 size={16} />
+                      )}
+                      {voice.pending === m.id
+                        ? "Preparing voice…"
+                        : voice.active === m.id
+                          ? "Stop"
+                          : "Listen"}
                     </button>
                   )}
                 </Message>
@@ -348,7 +349,7 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
             {suggestions}
           </div>
         )}
-        {audio && <audio controls autoPlay src={audio} className="chat-audio" />}
+        {voice.player}
         {hasChat && (
           <>
             {ideas && <div className="suggestion-drawer">{suggestions}</div>}

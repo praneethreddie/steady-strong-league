@@ -1110,11 +1110,6 @@
     line-height: 1.4;
     padding: 8px 0 2px;
   }
-  .chat-audio {
-    width: calc(100% - 24px);
-    margin: 0 12px 8px;
-    flex-shrink: 0;
-  }
   .listen-button {
     display: inline-flex;
     align-items: center;
