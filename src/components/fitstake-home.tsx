@@ -14,7 +14,6 @@ import {
 import { FormatMark, leagueProgressLabel } from "./fitstake-leagues";
 import { rupees, today } from "@/lib/fitness";
 import runner from "@/assets/runner.asset.json";
-import lifter from "@/assets/lifter.asset.json";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -349,15 +348,6 @@ export function HomePage() {
             )}
           </Panel>
 
-          <Link to="/coach" className="panel art-card">
-            <span>
-              <span className="text-[19px] font-semibold">Ask Ringo</span>
-              <span className="muted small">English, తెలుగు, हिन्दी and 3 more</span>
-            </span>
-            <span>
-              <img src={lifter.url} alt="" width={549} height={640} loading="lazy" />
-            </span>
-          </Link>
           <Link to="/gyms" className="panel shortcut">
             <span className="row-icon">
               <Building2 size={21} />
