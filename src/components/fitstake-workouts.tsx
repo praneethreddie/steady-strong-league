@@ -108,11 +108,14 @@ export function WorkoutPlanPage() {
       )}
       <div className="grid gap-4 lg:grid-cols-2">
         {exercises.map((e) => (
-          <Panel key={e.id} className="p-5">
+          <Panel
+            key={e.id}
+            className={`p-5 transition-colors duration-150 ${completed.has(e.id) ? "border-primary" : ""}`}
+          >
             <div className="flex items-start gap-3">
               <input
                 type="checkbox"
-                className="mt-1 h-5 w-5 shrink-0 accent-primary"
+                className="mt-1 h-5 w-5 shrink-0 accent-primary cursor-pointer"
                 aria-label={`Complete ${e.name} today`}
                 checked={completed.has(e.id)}
                 disabled={changing.isPending}
@@ -122,6 +125,9 @@ export function WorkoutPlanPage() {
               />
               <div className="min-w-0 flex-1">
                 <h2 className="break-words text-lg font-semibold">{e.name}</h2>
+                {completed.has(e.id) && (
+                  <p className="text-xs font-semibold text-primary">Completed today</p>
+                )}
                 <p className="text-sm text-muted-foreground">
                   {e.sets} sets · {e.reps}
                 </p>
@@ -166,6 +172,7 @@ export function WorkoutPlanPage() {
                 href={e.tutorial_url}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Watch free tutorial for ${e.name}`}
               >
                 Watch free tutorial <ExternalLink size={14} />
               </a>

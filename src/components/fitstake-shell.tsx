@@ -44,6 +44,7 @@ import { languages, rupees } from "@/lib/fitness";
 const tabs = [
   { to: "/" as const, label: "Home", icon: House },
   { to: "/leagues" as const, label: "Leagues", icon: Trophy },
+  { to: "/workouts" as const, label: "Workouts", icon: Dumbbell },
   { to: "/attendance" as const, label: "Check-in", icon: ScanLine },
   { to: "/nutrition" as const, label: "Nutrition", icon: Utensils },
 ];
@@ -100,12 +101,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="side-divider" />
         <nav aria-label="Account" className="flex flex-col gap-1">
-          {links.map((n) => (
-            <Link key={n.to} to={n.to} className={`side-link ${isActive(n.to) ? "active" : ""}`}>
-              <n.icon size={20} />
-              {n.label}
-            </Link>
-          ))}
+          {links
+            .filter((n) => n.to !== "/workouts")
+            .map((n) => (
+              <Link key={n.to} to={n.to} className={`side-link ${isActive(n.to) ? "active" : ""}`}>
+                <n.icon size={20} />
+                {n.label}
+              </Link>
+            ))}
         </nav>
         <p className="side-note fine-print">All money on FitStake is simulated.</p>
       </aside>
@@ -203,7 +206,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               league.
             </div>
           )}
-          {children}
+          <div key={path} className="shell-page-enter" data-testid="shell-page">
+            {children}
+          </div>
           {path !== "/coach" && (
             <footer className="page-footer">
               <ShieldCheck size={14} />
@@ -214,7 +219,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <nav className="bottom-nav" aria-label="Mobile navigation">
         {tabs.map((n) => (
-          <Link key={n.to} to={n.to} className={`tab ${isActive(n.to) ? "active" : ""}`}>
+          <Link
+            key={n.to}
+            to={n.to}
+            aria-current={isActive(n.to) ? "page" : undefined}
+            className={`tab ${isActive(n.to) ? "active" : ""}`}
+          >
             <n.icon size={22} />
             <span>{n.label}</span>
           </Link>
