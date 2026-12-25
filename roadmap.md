@@ -1,0 +1,11 @@
+# FitStake
+- [ ] Accounts, onboarding, navigation and visual system
+- [ ] Secure persistent records, private evidence and role policies
+- [ ] Dashboard, leagues, invitations and gyms
+- [ ] Dual attendance capture, review and appeals
+- [ ] Simulated wallet, consistency and settlement
+- [ ] Nutrition logging and optional goals
+- [ ] Coach conversations and secure Sarvam adapters
+- [ ] Owner tools, notifications and preferences
+- [ ] Tests, device layouts, home-screen support and README
+- [ ] Pending external input: Sarvam key, initial privileged account, physical device checks
