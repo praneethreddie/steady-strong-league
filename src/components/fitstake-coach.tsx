@@ -429,7 +429,7 @@ export function CoachPage({
                 </PromptInputFooter>
               </PromptInput>
               <SarvamPermission />
-              <p>Encouragement, not medical advice.</p>
+              <p>Fitness, nutrition & wellbeing only. Encouragement, not medical advice.</p>
             </div>
           </>
         )}

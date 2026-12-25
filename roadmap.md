@@ -1,5 +1,7 @@
 # FitStake
 
+- [x] Fitness-only Ringo scope: shared text/voice server gate, polite redirects; live Sarvam topic checks and browser text refusal verified (physical voice check remains external)
+
 - [x] Accounts, onboarding, navigation and visual system
 - [x] Secure persistent records, private evidence and role policies
 - [x] Dashboard, leagues, invitation codes and gyms
