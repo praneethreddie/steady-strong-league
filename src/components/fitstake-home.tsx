@@ -10,7 +10,6 @@ import {
   MapPin,
   Plus,
   ShieldCheck,
-  Sparkles,
   Target,
   Trophy,
   Zap,
@@ -66,7 +65,7 @@ export function HomePage() {
           </div>
           <h1>
             Let’s show up, {demo ? "Alex" : (profile?.display_name ?? "Athlete")}{" "}
-            <span className="greeting-spark">✦</span>
+            <Dumbbell className="greeting-spark" aria-hidden="true" />
           </h1>
           <p>A little consistency today. A stronger you tomorrow.</p>
         </div>
@@ -420,7 +419,7 @@ export function HomePage() {
           </Panel>
           <section className="coach-preview">
             <span className="coach-icon">
-              <Sparkles size={23} />
+              <Dumbbell size={23} />
             </span>
             <Pill kind="neutral">YOUR PERSONAL CHEERLEADER</Pill>
             <h3>

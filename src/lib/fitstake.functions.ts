@@ -71,7 +71,12 @@ export const getWorkspace = createServerFn({ method: "GET" })
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100),
-      db.from("coach_messages").select("*").order("created_at").limit(100),
+      db
+        .from("coach_messages")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .order("role", { ascending: true })
+        .limit(100),
       db.from("gyms").select("*").order("name").limit(100),
       db.from("gym_memberships").select("*").limit(100),
       db.rpc("athlete_summary"),
@@ -106,7 +111,7 @@ export const getWorkspace = createServerFn({ method: "GET" })
       notifications: notifications.data ?? [],
       roles: roles.data ?? [],
       appeals: appeals.data ?? [],
-      messages: messages.data ?? [],
+      messages: [...(messages.data ?? [])].reverse(),
       gyms: gyms.data ?? [],
       gymMembers: gymMembers.data ?? [],
       stats: stats.data,
@@ -233,7 +238,10 @@ export const mutateWorkspace = createServerFn({ method: "POST" })
     let result;
     switch (data.action) {
       case "trialCredits":
-        result = await db.rpc("add_trial_credits", { amount: data.amount, request_id: data.request_id });
+        result = await db.rpc("add_trial_credits", {
+          amount: data.amount,
+          request_id: data.request_id,
+        });
         break;
       case "avatar":
         if (!data.path.startsWith(uid + "/")) throw new Error("Invalid private avatar path");

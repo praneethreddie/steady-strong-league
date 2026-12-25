@@ -8,7 +8,9 @@
 - [x] Coach conversations and secure Sarvam adapters; live calls wait on API key
 - [x] Owner tools, notifications and preferences; privileged testing waits on approved account
 - [x] Tests, device layouts, home-screen metadata and README
-- [ ] External: Sarvam key and live text/voice checks
+- [x] Coach: formatted answers, uses past records, dumbbell identity; live text replies checked
+- [ ] External: voice input and playback check on a real device
+- [ ] External: custom FitStake verification email waits on an email domain the user owns
 - [ ] External: first administrator praneethreddyvallem@gmail.com waits on account registration
 - [ ] External: real gym approval, physical camera/GPS and email-inbox verification
 

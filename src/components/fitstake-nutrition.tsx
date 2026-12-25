@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   ChevronLeft,
@@ -23,8 +24,10 @@ import {
 } from "@/components/ui/dialog";
 import { today } from "@/lib/fitness";
 import { useServerFn } from "@tanstack/react-start";
-import { extractFoods } from "@/lib/sarvam.functions";
+import { extractFoods, getAiStatus } from "@/lib/sarvam.functions";
 export function NutritionPage() {
+  const statusFn = useServerFn(getAiStatus);
+  const ai = useQuery({ queryKey: ["ai-status"], queryFn: () => statusFn() });
   const ws = useFitStake();
   const [date, setDate] = useState(today());
   const [open, setOpen] = useState(false);
@@ -222,7 +225,11 @@ export function NutritionPage() {
         <div>
           <Panel className="food-ai-card">
             <WandSparkles size={28} />
-            <Pill kind="neutral">SARVAM INTEGRATION · SETUP PENDING</Pill>
+            {ai.data && (
+              <Pill kind="neutral">
+                {ai.data.configured ? "SARVAM CONNECTED" : "SARVAM SETUP PENDING"}
+              </Pill>
+            )}
             <h3>Just tell us what you ate.</h3>
             <p>
               “Two eggs, a glass of milk

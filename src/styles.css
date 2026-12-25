@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @source "../src";
+@source "../node_modules/streamdown/dist/*.js";
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 @theme inline {
@@ -45,7 +46,7 @@
 :root,
 .dark {
   color-scheme: dark;
-  --radius: 0.7rem;
+  --radius: 0.8rem;
   --background: oklch(0.165 0.007 135);
   --foreground: oklch(0.96 0.008 110);
   --card: oklch(0.205 0.007 135);
@@ -57,7 +58,7 @@
   --secondary: oklch(0.255 0.01 135);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.26 0.008 135);
-  --muted-foreground: oklch(0.64 0.008 130);
+  --muted-foreground: oklch(0.72 0.01 130);
   --accent: oklch(0.29 0.018 130);
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.7 0.17 25);
@@ -154,7 +155,7 @@
   color: var(--primary);
 }
 .nav-caption {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
   letter-spacing: 1.7px;
   margin: 48px 0 17px 14px;
@@ -169,7 +170,7 @@
   gap: 12px;
   border-radius: 8px;
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: 14px;
   padding: 13px 14px;
   transition: 0.2s;
 }
@@ -183,7 +184,7 @@
   font-weight: 700;
 }
 .nav-ai {
-  font-size: 9px;
+  font-size: 11px;
   background: var(--accent);
   color: var(--primary);
   border: 1px solid var(--border);
@@ -211,7 +212,7 @@
   line-height: 1.6;
 }
 .sidebar-note p {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--muted-foreground);
   line-height: 1.8;
   margin: 8px 0 16px;
@@ -221,13 +222,13 @@
   align-items: center;
   gap: 14px;
   color: var(--primary);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .sidebar-footer {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 8px;
+  font-size: 10.5px;
   letter-spacing: 1.2px;
   color: var(--muted-foreground);
   padding: 26px 8px 0;
@@ -255,7 +256,7 @@
 .breadcrumb {
   display: flex;
   gap: 15px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
 }
 .breadcrumb strong {
@@ -284,7 +285,7 @@
   border: 0;
   background: transparent;
   height: 28px;
-  font-size: 11px;
+  font-size: 12.5px;
   padding: 0;
   box-shadow: none;
   color: var(--muted-foreground);
@@ -319,11 +320,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .profile-button small {
   display: block;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
   margin-top: 3px;
 }
@@ -335,7 +336,7 @@
   display: grid;
   place-items: center;
   color: var(--primary);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -351,13 +352,13 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 9px 12px;
-  font-size: 10px;
+  font-size: 12px;
   margin-bottom: 29px;
   background: var(--sidebar);
 }
 .demo-notice > span {
   color: var(--primary);
-  font-size: 8px;
+  font-size: 10.5px;
   letter-spacing: 1px;
   display: flex;
   align-items: center;
@@ -366,7 +367,7 @@
 }
 .demo-notice p {
   color: var(--muted-foreground);
-  font-size: 9px;
+  font-size: 11px;
 }
 .demo-notice button {
   display: flex;
@@ -375,7 +376,7 @@
   color: var(--foreground);
   white-space: nowrap;
   margin-left: auto;
-  font-size: 9px;
+  font-size: 11px;
 }
 .page-heading {
   display: flex;
@@ -385,7 +386,7 @@
   margin-bottom: 28px;
 }
 .eyebrow {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 1.7px;
   font-weight: 600;
   color: var(--primary);
@@ -401,14 +402,18 @@ h1 {
   line-height: 1.35;
 }
 .page-heading p {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
   margin-top: 8px;
 }
 .greeting-spark {
+  display: inline-block;
   color: var(--primary);
-  font-size: 32px;
-  margin-left: 3px;
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+  vertical-align: -5px;
+  rotate: -12deg;
 }
 .date-chip {
   border: 1px solid var(--border);
@@ -416,7 +421,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
+  font-size: 12px;
   padding: 10px 12px;
   color: var(--muted-foreground);
   white-space: nowrap;
@@ -458,7 +463,7 @@ h1 {
   font-weight: 700;
 }
 .section-title p {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--muted-foreground);
   margin-top: 6px;
 }
@@ -467,7 +472,7 @@ h1 {
   align-items: center;
   gap: 6px;
   border-radius: 4px;
-  font-size: 8px;
+  font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 0.8px;
   padding: 5px 8px;
@@ -510,7 +515,7 @@ h1 {
   color: var(--primary);
 }
 .workout-copy p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   margin-top: 10px;
 }
@@ -538,7 +543,7 @@ h1 {
   display: flex;
   gap: 19px;
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: 12px;
   margin: 19px 0;
 }
 .workout-details span {
@@ -555,7 +560,7 @@ h1 {
   color: var(--primary-foreground);
   border-radius: 6px;
   padding: 11px 15px;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 .primary-link:hover {
@@ -563,7 +568,7 @@ h1 {
 }
 .workout-copy > small {
   display: block;
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--muted-foreground);
   margin-top: 13px;
 }
@@ -572,7 +577,7 @@ h1 {
   right: 16px;
   bottom: 21px;
   z-index: 2;
-  font-size: 7px;
+  font-size: 10px;
   letter-spacing: 1.5px;
   display: flex;
   align-items: center;
@@ -609,7 +614,7 @@ h1 {
   color: var(--purple);
 }
 .stat-grid p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   margin-bottom: 16px;
 }
@@ -621,7 +626,7 @@ h1 {
 }
 .stat-grid strong small {
   font-family: var(--font-sans);
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
   font-weight: 400;
   letter-spacing: 0;
@@ -631,7 +636,7 @@ h1 {
   display: flex;
   gap: 5px;
   align-items: center;
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--muted-foreground);
   margin-top: 14px;
   white-space: nowrap;
@@ -657,7 +662,7 @@ h1 {
   align-items: center;
   flex-direction: column;
   gap: 8px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
 }
 .day > div {
@@ -680,7 +685,7 @@ h1 {
   background: color-mix(in oklch, var(--primary) 8%, transparent);
 }
 .day small {
-  font-size: 7px;
+  font-size: 10px;
 }
 .rest-dot {
   width: 3px;
@@ -703,7 +708,7 @@ h1 {
 }
 .week-goal small {
   display: block;
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--muted-foreground);
   margin: 4px 0 10px;
 }
@@ -727,7 +732,7 @@ h1 {
   display: flex;
   gap: 7px;
   align-items: center;
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--muted-foreground);
 }
 .text-link {
@@ -735,7 +740,7 @@ h1 {
   align-items: center;
   gap: 7px;
   color: var(--primary);
-  font-size: 10px;
+  font-size: 12px;
 }
 .league-summary {
   display: flex;
@@ -762,7 +767,7 @@ h1 {
   letter-spacing: -0.4px;
 }
 .league-summary p {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
 }
 .league-money {
@@ -774,7 +779,7 @@ h1 {
   gap: 28px;
 }
 .league-money small {
-  font-size: 9px;
+  font-size: 11px;
   display: block;
   color: var(--muted-foreground);
   margin-bottom: 5px;
@@ -788,7 +793,7 @@ h1 {
 }
 .league-money strong span {
   font-family: var(--font-sans);
-  font-size: 6px;
+  font-size: 9px;
   letter-spacing: 0.6px;
   color: var(--muted-foreground);
   border: 1px solid var(--border);
@@ -838,7 +843,7 @@ h1 {
   letter-spacing: 0;
 }
 .progress-ring small {
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--muted-foreground);
   margin-top: 5px;
 }
@@ -846,7 +851,7 @@ h1 {
   font-size: 19px;
 }
 .league-summary .progress-ring strong span {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .consistency-card {
   padding: 22px 19px;
@@ -856,7 +861,7 @@ h1 {
   justify-content: center;
 }
 .consistency-card h2 {
-  font-size: 13px;
+  font-size: 14px;
 }
 .consistency-card .progress-ring {
   margin: 27px auto 20px;
@@ -871,10 +876,10 @@ h1 {
   border: 1px solid color-mix(in oklch, var(--primary) 12%, transparent);
   padding: 9px;
   border-radius: 6px;
-  font-size: 9px;
+  font-size: 11px;
 }
 .consistency-card > p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   line-height: 1.9;
   margin-top: 14px;
@@ -893,7 +898,7 @@ h1 {
   color: var(--muted-foreground);
 }
 .calorie-label > span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
 }
 .calorie-label strong {
@@ -903,7 +908,7 @@ h1 {
   margin: 8px 0 12px;
 }
 .calorie-label strong small {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--muted-foreground);
   font-weight: 400;
 }
@@ -913,7 +918,7 @@ h1 {
   margin: 25px 0 22px;
 }
 .macro-row > span {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
   position: relative;
 }
@@ -924,7 +929,7 @@ h1 {
   margin: 6px 0;
 }
 .macro-row small {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
   font-weight: 400;
 }
@@ -949,7 +954,7 @@ h1 {
   border: 1px solid var(--border);
   padding: 10px 13px;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 12px;
   background: var(--card);
   color: var(--foreground);
 }
@@ -962,33 +967,33 @@ h1 {
 .nutrition-foot {
   display: block;
   text-align: center;
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--muted-foreground);
   margin-top: 12px;
 }
 .coach-preview {
   position: relative;
-  border: 1px solid color-mix(in oklch, var(--purple) 23%, var(--border));
+  border: 1px solid color-mix(in oklch, var(--primary) 23%, var(--border));
   border-radius: 11px;
   padding: 24px 20px;
-  background: color-mix(in oklch, var(--purple) 6%, var(--card));
+  background: color-mix(in oklch, var(--primary) 6%, var(--card));
 }
 .coach-icon {
   display: grid;
   place-items: center;
   width: 39px;
   height: 39px;
-  border: 1px solid color-mix(in oklch, var(--purple) 25%, transparent);
+  border: 1px solid color-mix(in oklch, var(--primary) 25%, transparent);
   border-radius: 11px;
-  background: color-mix(in oklch, var(--purple) 12%, transparent);
-  color: var(--purple);
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+  color: var(--primary);
   flex-shrink: 0;
 }
 .coach-preview > .coach-icon {
   margin-bottom: 19px;
 }
 .coach-preview .pill {
-  font-size: 6px;
+  font-size: 9px;
   background: transparent;
   padding: 0;
   border: 0;
@@ -1000,7 +1005,7 @@ h1 {
   margin: 12px 0;
 }
 .coach-preview p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   line-height: 1.9;
 }
@@ -1008,15 +1013,15 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12.5px;
   margin: 22px 0 18px;
-  color: var(--purple);
+  color: var(--primary);
 }
 .coach-languages {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
   padding-top: 15px;
   border-top: 1px solid var(--border);
@@ -1026,13 +1031,13 @@ h1 {
   padding: 12px;
 }
 .daily-thought > span:first-child {
-  font-size: 7px;
+  font-size: 10px;
   letter-spacing: 1.5px;
   color: var(--muted-foreground);
 }
 .daily-thought p {
   font-family: var(--font-heading);
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.9;
   color: var(--muted-foreground);
   margin: 13px 0;
@@ -1075,11 +1080,11 @@ h1 {
   background: color-mix(in oklch, var(--purple) 10%, transparent);
 }
 .mini-challenge h3 {
-  font-size: 12px;
+  font-size: 13.5px;
   margin: 17px 0 7px;
 }
 .mini-challenge p {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
 }
 .mini-arrow {
@@ -1110,13 +1115,13 @@ h1 {
   width: 18px;
 }
 .page-footer p {
-  font-size: 9px;
+  font-size: 11px;
 }
 .page-footer > span {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 8px;
+  font-size: 10.5px;
   margin-left: auto;
 }
 .mobile-brand,
@@ -1131,7 +1136,7 @@ h1 {
   background: color-mix(in oklch, var(--primary) 6%, var(--card));
   border: 1px solid color-mix(in oklch, var(--primary) 18%, var(--border));
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
   line-height: 1.7;
 }
@@ -1144,7 +1149,7 @@ h1 {
   color: var(--destructive);
   padding: 12px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.6;
 }
 .form-stack {
@@ -1155,7 +1160,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
   margin: 14px 0;
 }
@@ -1164,7 +1169,7 @@ h1 {
 .field button {
   color: var(--foreground);
   background: var(--background);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .form-stack .field {
   margin: 0;
@@ -1178,7 +1183,7 @@ h1 {
   display: flex;
   gap: 9px;
   align-items: flex-start;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--muted-foreground);
   line-height: 1.7;
 }
@@ -1208,7 +1213,7 @@ h1 {
   font-size: 16px;
 }
 .empty-state p {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
   max-width: 390px;
   line-height: 1.8;
@@ -1227,7 +1232,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 13px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--primary);
   text-align: center;
 }
@@ -1241,10 +1246,10 @@ h1 {
   color: var(--primary);
 }
 .notification-row h4 {
-  font-size: 13px;
+  font-size: 14px;
 }
 .notification-row p {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
   margin-top: 6px;
 }
@@ -1264,7 +1269,7 @@ h1 {
   min-width: 0;
 }
 .tab-list button {
-  font-size: 12px;
+  font-size: 13.5px;
   padding: 14px 0;
   color: var(--muted-foreground);
   border-bottom: 2px solid transparent;
@@ -1285,10 +1290,10 @@ h1 {
   gap: 7px;
 }
 .league-filters .field > span {
-  font-size: 9px;
+  font-size: 11px;
 }
 .league-filters .field button {
-  font-size: 10px;
+  font-size: 12px;
 }
 .search-field {
   display: flex;
@@ -1306,7 +1311,7 @@ h1 {
   padding: 0;
   box-shadow: none;
   background: transparent;
-  font-size: 11px;
+  font-size: 12.5px;
 }
 .league-card-grid {
   display: grid;
@@ -1335,7 +1340,7 @@ h1 {
   top: 17px;
   left: 17px;
   background: var(--card);
-  font-size: 7px;
+  font-size: 10px;
 }
 .league-pattern {
   position: absolute;
@@ -1365,7 +1370,7 @@ h1 {
   letter-spacing: -0.4px;
 }
 .league-card-body > p {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.8;
   color: var(--muted-foreground);
   min-height: 59px;
@@ -1374,7 +1379,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
   margin: 20px 0;
 }
@@ -1392,7 +1397,7 @@ h1 {
   padding-top: 16px;
 }
 .league-card-bottom small {
-  font-size: 8px;
+  font-size: 10.5px;
   color: var(--muted-foreground);
   display: block;
 }
@@ -1402,7 +1407,7 @@ h1 {
   margin-top: 4px;
 }
 .league-card-bottom .outline-link {
-  font-size: 9px;
+  font-size: 11px;
   padding: 8px;
 }
 .wide-dialog {
@@ -1416,7 +1421,7 @@ h1 {
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
   padding-bottom: 15px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
 }
 .step-track .active {
@@ -1427,7 +1432,7 @@ h1 {
   gap: 8px;
 }
 .schedule-picker button {
-  font-size: 10px;
+  font-size: 12px;
   border: 1px solid var(--border);
   background: var(--muted);
   padding: 9px;
@@ -1453,16 +1458,16 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
 }
 .rules-grid strong {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--foreground);
   font-weight: 500;
 }
 .rules-preview > p {
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.7;
   color: var(--muted-foreground);
   margin-top: 9px;
@@ -1494,7 +1499,7 @@ h1 {
   color: var(--primary);
 }
 .deposit-panel > small {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted-foreground);
   letter-spacing: 0.7px;
 }
@@ -1503,7 +1508,7 @@ h1 {
   font-family: var(--font-heading);
 }
 .deposit-panel > p {
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.9;
   color: var(--muted-foreground);
 }
@@ -1517,7 +1522,7 @@ h1 {
   display: flex;
   gap: 10px;
   text-align: left;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   line-height: 1.8;
 }
@@ -1556,13 +1561,13 @@ h1 {
 .transaction-row h4,
 .food-log-row h4,
 .attendance-history h4 {
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .leader-row p,
 .transaction-row p,
 .food-log-row p,
 .attendance-history p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   margin-top: 6px;
   line-height: 1.7;
@@ -1584,7 +1589,7 @@ h1 {
   height: 7px;
 }
 .nutrition-stats p {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--muted-foreground);
 }
 .nutrition-stats strong {
@@ -1595,7 +1600,7 @@ h1 {
 }
 .nutrition-stats strong small {
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
   font-weight: 400;
 }
@@ -1609,7 +1614,7 @@ h1 {
 }
 .date-navigation input {
   max-width: 155px;
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .meal-list {
   display: flex;
@@ -1620,7 +1625,7 @@ h1 {
   margin-bottom: 8px;
 }
 .meal-empty {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
   padding: 24px 0 13px;
 }
@@ -1639,7 +1644,7 @@ h1 {
   font-size: 14px;
 }
 .food-log-row > strong small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   font-weight: 400;
 }
@@ -1660,12 +1665,12 @@ h1 {
   color: var(--muted-foreground);
 }
 .food-ai-card > small {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.8;
   color: var(--muted-foreground);
 }
 .food-ai-card .pill {
-  font-size: 7px;
+  font-size: 10px;
   align-self: flex-start;
 }
 .history-row {
@@ -1673,7 +1678,7 @@ h1 {
   align-items: center;
   gap: 12px;
   margin: 20px 0;
-  font-size: 10px;
+  font-size: 12px;
 }
 .history-row > span {
   min-width: 48px;
@@ -1684,7 +1689,7 @@ h1 {
   font-weight: 400;
 }
 .fine-print {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
   line-height: 1.9;
 }
@@ -1692,11 +1697,11 @@ h1 {
   background: var(--muted);
   padding: 15px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.9;
 }
 .food-source small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
 }
 .coach-layout {
@@ -1704,142 +1709,13 @@ h1 {
   grid-template-columns: minmax(0, 1fr) 270px;
   gap: 24px;
 }
-.chat-panel {
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  min-height: 680px;
-}
-.chat-header {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 20px;
-  border-bottom: 1px solid var(--border);
-}
-.chat-header h3 {
-  font-size: 14px;
-}
-.chat-header p {
-  font-size: 10px;
-  color: var(--muted-foreground);
-  margin-top: 5px;
-}
-.chat-header .field {
-  margin: 0 0 0 auto;
-  width: 115px;
-}
-.chat-header .field > span {
-  display: none;
-}
-.chat-header .field button {
-  font-size: 11px;
-}
-.chat-messages {
-  padding: 25px;
-  flex: 1;
-  max-height: 620px;
-  overflow: auto;
-  min-height: 400px;
-}
-.coach-welcome {
-  text-align: center;
-  padding: 20px 0;
-}
-.coach-welcome-icon {
-  display: grid;
-  place-items: center;
-  width: 74px;
-  height: 74px;
-  background: color-mix(in oklch, var(--purple) 9%, var(--card));
-  color: var(--purple);
-  border-radius: 20px;
-  margin: 0 auto 25px;
-}
-.coach-welcome h2 {
-  font-size: 28px;
-  line-height: 1.5;
-  letter-spacing: -1px;
-}
-.coach-welcome > p {
-  font-size: 12px;
-  line-height: 1.9;
-  color: var(--muted-foreground);
-  margin: 15px 0 25px;
-}
-.coach-welcome .notice {
-  display: flex;
-  gap: 12px;
-  text-align: left;
-  font-size: 10px;
-}
-.coach-welcome .notice > svg {
-  flex-shrink: 0;
-}
-.quick-questions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 25px;
-}
-.quick-questions button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  font-size: 10px;
-  line-height: 1.7;
-  color: var(--muted-foreground);
-  background: var(--background);
-  border: 1px solid var(--border);
-  padding: 12px;
-  border-radius: 8px;
-}
-.quick-questions button > svg {
-  flex-shrink: 0;
-  color: var(--purple);
-}
-.chat-composer {
-  padding: 18px;
-  border-top: 1px solid var(--border);
-  background: var(--sidebar);
-}
-.chat-composer .checkbox-label {
-  font-size: 9px;
-  margin-bottom: 13px;
-}
-.composer-input {
-  display: flex;
-  gap: 9px;
-  align-items: flex-end;
-  padding: 10px;
-  background: var(--background);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-}
-.composer-input textarea {
-  resize: none;
-  min-height: 45px;
-  border: 0;
-  box-shadow: none;
-  font-size: 12px;
-  padding: 8px;
-}
-.chat-composer > p {
-  font-size: 8px;
-  text-align: center;
-  color: var(--muted-foreground);
-  margin-top: 12px;
-}
 .coach-side {
   display: flex;
   flex-direction: column;
   gap: 23px;
 }
 .coach-side .panel > svg {
-  color: var(--purple);
+  color: var(--primary);
   margin-bottom: 20px;
 }
 .coach-side h3 {
@@ -1848,42 +1724,9 @@ h1 {
   margin-bottom: 14px;
 }
 .coach-side p {
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.9;
   color: var(--muted-foreground);
-}
-.language-tags {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 20px;
-}
-.chat-message {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-.chat-message.user {
-  flex-direction: row-reverse;
-}
-.chat-message > div {
-  max-width: 85%;
-  padding: 13px 15px;
-  background: var(--muted);
-  border-radius: 9px;
-}
-.chat-message.user > div {
-  background: color-mix(in oklch, var(--primary) 8%, var(--card));
-}
-.chat-message small {
-  font-size: 9px;
-  color: var(--muted-foreground);
-}
-.chat-message p {
-  font-size: 12px;
-  line-height: 1.9;
-  white-space: pre-wrap;
-  margin: 8px 0;
 }
 .profile-form {
   display: flex;
@@ -1918,7 +1761,7 @@ h1 {
   margin-bottom: 25px;
 }
 .goal-picks button {
-  font-size: 11px;
+  font-size: 12.5px;
   padding: 9px 12px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -1946,7 +1789,7 @@ h1 {
   margin-bottom: 18px;
 }
 .wallet-stats p {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
 }
 .wallet-stats strong {
@@ -1956,7 +1799,7 @@ h1 {
   margin: 14px 0 10px;
 }
 .wallet-stats small {
-  font-size: 8px;
+  font-size: 10.5px;
   letter-spacing: 1px;
   color: var(--muted-foreground);
 }
@@ -1967,7 +1810,7 @@ h1 {
 .reset-panel > p {
   margin: 20px 0;
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .gym-card {
   display: flex;
@@ -1991,14 +1834,14 @@ h1 {
   line-height: 1.5;
 }
 .gym-card > p {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
   line-height: 1.8;
 }
 .gym-details {
   display: grid;
   gap: 12px;
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--muted-foreground);
   border-block: 1px solid var(--border);
   padding: 18px 0;
@@ -2031,14 +1874,14 @@ h1 {
   margin-bottom: 16px;
 }
 .attendance-steps strong {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--muted-foreground);
   position: absolute;
   right: 16px;
   top: 17px;
 }
 .attendance-steps h4 {
-  font-size: 12px;
+  font-size: 13.5px;
 }
 .session-timer {
   display: flex;
@@ -2056,7 +1899,7 @@ h1 {
   letter-spacing: 3px;
 }
 .session-timer span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted-foreground);
 }
 .attendance-card > .thin-progress {
@@ -2091,10 +1934,10 @@ h1 {
     font-size: 33px;
   }
   .workout-copy p {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .workout-details {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .section-title h2 {
     font-size: 16px;
@@ -2103,7 +1946,7 @@ h1 {
     padding: 30px 42px;
   }
   .stat-grid p {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .stat-grid strong {
     font-size: 36px;
@@ -2113,13 +1956,13 @@ h1 {
     height: 45px;
   }
   .day {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   .day small {
-    font-size: 9px;
+    font-size: 11px;
   }
   .stat-foot {
-    font-size: 10px;
+    font-size: 12px;
   }
   .consistency-card .progress-ring {
     margin: 32px auto;
@@ -2166,7 +2009,7 @@ h1 {
     font-size: 23px;
   }
   .workout-copy > small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .stat-grid .panel {
     padding: 17px 12px;
@@ -2178,10 +2021,10 @@ h1 {
     height: 24px;
   }
   .stat-grid p {
-    font-size: 9px;
+    font-size: 11px;
   }
   .stat-foot {
-    font-size: 7px;
+    font-size: 10px;
   }
   .week-content {
     gap: 12px;
@@ -2198,7 +2041,7 @@ h1 {
     min-width: 61px;
   }
   .week-caption {
-    font-size: 7px;
+    font-size: 10px;
   }
   .league-money {
     gap: 15px;
@@ -2208,16 +2051,16 @@ h1 {
     font-size: 16px;
   }
   .league-money a {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   .league-summary h3 {
-    font-size: 13px;
+    font-size: 14px;
   }
   .section-title h2 {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .consistency-card h2 {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .league-card-grid {
     grid-template-columns: 1fr 1fr;
@@ -2268,10 +2111,10 @@ h1 {
     font-size: 29px;
   }
   .stat-grid p {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   .stat-foot {
-    font-size: 9px;
+    font-size: 11px;
   }
   .week-days {
     gap: 9px;
@@ -2281,10 +2124,10 @@ h1 {
     height: 38px;
   }
   .day {
-    font-size: 10px;
+    font-size: 12px;
   }
   .week-caption {
-    font-size: 9px;
+    font-size: 11px;
   }
   .detail-grid {
     grid-template-columns: 1fr;
@@ -2367,22 +2210,22 @@ h1 {
     flex-wrap: wrap;
   }
   .demo-notice > span {
-    font-size: 7px;
+    font-size: 10px;
   }
   .demo-notice p {
-    font-size: 9px;
+    font-size: 11px;
     order: 3;
     width: 100%;
   }
   .demo-notice button {
-    font-size: 9px;
+    font-size: 11px;
   }
   .page-heading {
     margin-bottom: 23px;
     gap: 12px;
   }
   .eyebrow {
-    font-size: 8px;
+    font-size: 10.5px;
     letter-spacing: 1.4px;
     margin-bottom: 11px;
   }
@@ -2392,11 +2235,11 @@ h1 {
     letter-spacing: -0.9px;
   }
   .page-heading p {
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.8;
   }
   .page-heading > button {
-    font-size: 10px;
+    font-size: 12px;
     height: 34px;
     padding: 8px;
     flex-shrink: 0;
@@ -2422,7 +2265,7 @@ h1 {
     font-size: 27px;
   }
   .workout-copy p {
-    font-size: 10px;
+    font-size: 12px;
     max-width: 230px;
     line-height: 1.7;
   }
@@ -2439,10 +2282,10 @@ h1 {
   }
   .workout-details {
     gap: 12px;
-    font-size: 9px;
+    font-size: 11px;
   }
   .workout-copy > small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .photo-label {
     display: none;
@@ -2460,18 +2303,18 @@ h1 {
     margin-bottom: 13px;
   }
   .stat-grid p {
-    font-size: 9px;
+    font-size: 11px;
     margin-bottom: 9px;
   }
   .stat-grid strong {
     font-size: 25px;
   }
   .stat-grid strong small {
-    font-size: 7px;
+    font-size: 10px;
     margin-left: 4px;
   }
   .stat-foot {
-    font-size: 7px;
+    font-size: 10px;
     line-height: 1.6;
     white-space: normal;
     min-height: 23px;
@@ -2480,13 +2323,13 @@ h1 {
     padding: 19px 16px;
   }
   .section-title h2 {
-    font-size: 13px;
+    font-size: 14px;
   }
   .section-title {
     gap: 8px;
   }
   .section-title .text-link {
-    font-size: 8px;
+    font-size: 10.5px;
     white-space: nowrap;
   }
   .week-content {
@@ -2496,7 +2339,7 @@ h1 {
     gap: 4px;
   }
   .day {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   .day > div {
     width: 30px;
@@ -2506,7 +2349,7 @@ h1 {
     width: 15px;
   }
   .day small {
-    font-size: 6px;
+    font-size: 9px;
   }
   .week-goal {
     min-width: 55px;
@@ -2516,22 +2359,22 @@ h1 {
     font-size: 20px;
   }
   .week-goal strong span {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .week-goal small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .weekly-panel {
     padding: 19px 13px 0;
   }
   .weekly-panel .section-title h2 {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .weekly-panel .section-title > span {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   .week-caption {
-    font-size: 8px;
+    font-size: 10.5px;
     line-height: 1.7;
   }
   .league-summary {
@@ -2545,17 +2388,17 @@ h1 {
     width: 23px;
   }
   .league-summary h3 {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.7;
   }
   .league-summary p {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   .league-summary .pill {
-    font-size: 6px;
+    font-size: 9px;
   }
   .league-summary .muted {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   .league-summary .progress-ring {
     width: 64px !important;
@@ -2571,7 +2414,7 @@ h1 {
     margin-left: 0;
     width: 100%;
     justify-content: space-between;
-    font-size: 10px;
+    font-size: 12px;
     padding-top: 10px;
     border-top: 1px solid var(--border);
   }
@@ -2590,14 +2433,14 @@ h1 {
     margin-right: 5px;
   }
   .mini-challenge .pill {
-    font-size: 6px;
+    font-size: 9px;
   }
   .mini-challenge h3 {
-    font-size: 12px;
+    font-size: 13.5px;
     line-height: 1.7;
   }
   .mini-challenge p {
-    font-size: 8px;
+    font-size: 10.5px;
     line-height: 1.8;
   }
   .mini-arrow {
@@ -2620,14 +2463,14 @@ h1 {
     font-size: 14px;
   }
   .progress-ring small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .consistency-card .section-title h2 {
-    font-size: 11px;
+    font-size: 12.5px;
     line-height: 1.7;
   }
   .consistency-message {
-    font-size: 8px;
+    font-size: 10.5px;
     padding: 8px 5px;
     line-height: 1.6;
   }
@@ -2636,11 +2479,11 @@ h1 {
     flex-shrink: 0;
   }
   .consistency-card > p {
-    font-size: 8px;
+    font-size: 10.5px;
     line-height: 1.8;
   }
   .nutrition-preview .section-title h2 {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   .nutrition-preview .section-title .round-link {
     height: 22px;
@@ -2648,7 +2491,7 @@ h1 {
     flex-shrink: 0;
   }
   .calorie-label > span {
-    font-size: 9px;
+    font-size: 11px;
   }
   .calorie-label strong {
     font-size: 25px;
@@ -2658,16 +2501,16 @@ h1 {
     margin: 22px 0 19px;
   }
   .macro-row > span {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   .macro-row strong {
-    font-size: 13px;
+    font-size: 14px;
   }
   .macro-row small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .nutrition-foot {
-    font-size: 7px;
+    font-size: 10px;
     line-height: 1.6;
   }
   .coach-preview {
@@ -2677,7 +2520,7 @@ h1 {
     font-size: 22px;
   }
   .coach-preview p {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   .coach-preview .coach-icon {
     float: right;
@@ -2702,7 +2545,7 @@ h1 {
   }
   .page-footer > span {
     margin-left: 0;
-    font-size: 8px;
+    font-size: 10.5px;
     width: 100%;
   }
   .bottom-nav {
@@ -2722,7 +2565,7 @@ h1 {
     align-items: center;
     gap: 5px;
     color: var(--muted-foreground);
-    font-size: 9px;
+    font-size: 11px;
   }
   .bottom-nav a.active {
     color: var(--primary);
@@ -2738,7 +2581,7 @@ h1 {
     gap: 12px;
   }
   .tab-list button {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   .league-filters {
     grid-template-columns: 1fr 1fr;
@@ -2755,10 +2598,10 @@ h1 {
   }
   .league-card-body > p {
     min-height: auto;
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .league-card-bottom .outline-link {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   .detail-grid {
     gap: 18px;
@@ -2774,7 +2617,7 @@ h1 {
     gap: 22px 13px;
   }
   .rules-grid strong {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .nutrition-stats {
     grid-template-columns: 1fr 1fr;
@@ -2787,7 +2630,7 @@ h1 {
     gap: 9px;
   }
   .nutrition-toolbar > button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 8px;
   }
   .date-navigation {
@@ -2795,7 +2638,7 @@ h1 {
   }
   .date-navigation input {
     max-width: 132px;
-    font-size: 10px;
+    font-size: 12px;
     padding: 6px;
   }
   .date-navigation > button {
@@ -2808,59 +2651,19 @@ h1 {
     width: 25px;
   }
   .food-log-row > strong {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .food-log-row h4 {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   .food-log-row p {
-    font-size: 9px;
+    font-size: 11px;
   }
   .coach-layout {
     gap: 18px;
   }
-  .chat-header {
-    padding: 15px;
-    gap: 10px;
-  }
-  .chat-header .field {
-    width: 88px;
-  }
-  .chat-header h3 {
-    font-size: 12px;
-  }
-  .chat-header p {
-    font-size: 8px;
-  }
-  .chat-messages {
-    padding: 15px;
-    min-height: 390px;
-  }
-  .coach-welcome h2 {
-    font-size: 25px;
-  }
-  .coach-welcome > p {
-    font-size: 10px;
-  }
-  .coach-welcome .notice {
-    font-size: 9px;
-    padding: 12px;
-  }
-  .quick-questions {
-    gap: 8px;
-  }
-  .quick-questions button {
-    font-size: 9px;
-    padding: 10px;
-  }
   .coach-side {
     grid-template-columns: 1fr;
-  }
-  .chat-composer {
-    padding: 12px;
-  }
-  .chat-composer .checkbox-label {
-    font-size: 8px;
   }
   .profile-avatar-row {
     flex-wrap: wrap;
@@ -2884,14 +2687,14 @@ h1 {
     font-size: 31px;
   }
   .wallet-stats small {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   .transaction-row {
     gap: 10px;
     flex-wrap: wrap;
   }
   .transaction-row > strong {
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .attendance-history {
     flex-wrap: wrap;
@@ -2907,14 +2710,14 @@ h1 {
     gap: 4px;
   }
   .schedule-picker button {
-    font-size: 9px;
+    font-size: 11px;
     padding: 8px;
   }
   .step-track {
-    font-size: 8px;
+    font-size: 10.5px;
   }
   .fine-print {
-    font-size: 10px;
+    font-size: 12px;
   }
   .auth-dialog {
     padding: 25px !important;
@@ -2923,9 +2726,309 @@ h1 {
     font-size: 25px;
   }
   .page-heading > .pill {
-    font-size: 6px;
+    font-size: 9px;
     max-width: 130px;
     white-space: normal;
+  }
+}
+/* Polish */
+.page-content > * {
+  animation: rise 0.35s ease backwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+.panel {
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--foreground) 5%, transparent);
+}
+.workout-banner {
+  border-radius: 16px;
+}
+.primary-link,
+.outline-link,
+.nav-item {
+  border-radius: 10px;
+}
+.mini-challenge {
+  transition:
+    translate 0.2s,
+    border-color 0.2s;
+}
+.mini-challenge:hover {
+  translate: 0 -3px;
+  border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
+}
+.bottom-nav a svg {
+  box-sizing: content-box;
+  padding: 3px 12px;
+  border-radius: 999px;
+}
+.bottom-nav a.active svg {
+  background: color-mix(in oklch, var(--primary) 16%, transparent);
+}
+
+.page-content > .notice {
+  margin-bottom: 20px;
+}
+
+/* Coach */
+.coach-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 22px;
+  align-items: start;
+}
+.chat-panel {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: clamp(600px, calc(100dvh - 190px), 860px);
+}
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--sidebar);
+}
+.chat-title {
+  min-width: 0;
+}
+.chat-header h3 {
+  font-size: 15px;
+}
+.chat-header p {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-top: 3px;
+}
+.chat-header .field {
+  margin: 0 0 0 auto;
+  width: 128px;
+  flex-shrink: 0;
+}
+.chat-header .field > span {
+  display: none;
+}
+.coach-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.coach-avatar.small {
+  width: 26px;
+  height: 26px;
+}
+.coach-avatar.large {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 18px;
+}
+.chat-messages {
+  min-height: 0;
+}
+.chat-content {
+  padding: 20px 18px;
+  gap: 22px;
+}
+.chat-from {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.chat-message.is-user > div {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 16px 16px 4px 16px;
+  font-weight: 500;
+}
+.user-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.coach-answer {
+  font-size: 14.5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.coach-answer p {
+  margin: 0 0 10px;
+}
+.coach-answer h1,
+.coach-answer h2,
+.coach-answer h3,
+.coach-answer h4 {
+  font-size: 15px;
+  margin: 14px 0 8px;
+}
+.coach-answer ul,
+.coach-answer ol {
+  list-style-position: outside;
+  padding-left: 20px;
+  margin: 8px 0 12px;
+}
+.coach-answer li {
+  padding: 2px 0;
+}
+.coach-answer li::marker {
+  color: var(--primary);
+}
+.coach-answer [data-streamdown="strong"],
+.coach-answer strong {
+  color: var(--primary);
+  font-weight: 700;
+}
+.coach-answer table {
+  width: 100%;
+  font-size: 13px;
+}
+.listen-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.listen-button:hover {
+  color: var(--primary);
+}
+.coach-welcome {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  text-align: center;
+  padding: 20px;
+}
+.coach-welcome h2 {
+  font-size: 22px;
+  line-height: 1.4;
+}
+.coach-welcome > p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  max-width: 400px;
+  margin: 10px auto 0;
+}
+.coach-welcome .notice {
+  margin-top: 16px;
+  font-size: 12px;
+}
+.chat-audio {
+  width: calc(100% - 28px);
+  margin: 0 14px 8px;
+}
+.quick-questions {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 14px 4px;
+  flex-shrink: 0;
+  scrollbar-width: thin;
+}
+.quick-questions button {
+  white-space: nowrap;
+  font-size: 12.5px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: 999px;
+  padding: 7px 13px;
+}
+.quick-questions button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.chat-composer {
+  padding: 8px 14px 12px;
+}
+.chat-composer textarea {
+  min-height: 48px;
+  max-height: 120px;
+  font-size: 14px;
+}
+.chat-composer .checkbox-label {
+  font-size: 11.5px;
+  margin: 10px 0 0;
+}
+.chat-composer > p {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  margin-top: 6px;
+}
+.coach-side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.glance-panel h3 {
+  margin-bottom: 14px;
+}
+.glance-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.glance-grid > div {
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: 10px;
+  padding: 10px;
+}
+.glance-grid dt {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.glance-grid dd {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 750;
+  margin: 4px 0 0;
+}
+@media (max-width: 950px) {
+  .coach-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .coach-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .chat-panel {
+    height: clamp(540px, calc(100dvh - 170px), 760px);
+  }
+  .chat-header {
+    padding: 12px;
+  }
+  .chat-title p {
+    display: none;
+  }
+  .chat-header .field {
+    width: 108px;
+  }
+  .coach-side {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (prefers-reduced-motion: reduce) {

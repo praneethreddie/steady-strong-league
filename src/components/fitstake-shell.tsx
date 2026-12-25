@@ -254,7 +254,10 @@ export function AuthDialog() {
         error = result.error;
         if (!error) {
           if (result.data.session) ws.setAuthOpen(false);
-          else setMessage("Check your email to confirm your account, then sign in.");
+          else
+            setMessage(
+              "Welcome to FitStake, your fit journey begins here. Check your email to confirm your account, then sign in.",
+            );
         }
       } else {
         ({ error } = await supabase.auth.signInWithPassword({ email: mail, password }));
@@ -283,7 +286,7 @@ export function AuthDialog() {
         <DialogHeader>
           <DialogTitle>
             {mode === "signup"
-              ? "Your consistency starts here."
+              ? "Your fit journey begins here."
               : mode === "forgot"
                 ? "Let’s get you back in."
                 : "Good to have you back."}

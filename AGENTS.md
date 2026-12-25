@@ -34,3 +34,4 @@ use the editor.
 - Keep wallet and attendance invariants in restricted transactional PostgreSQL functions; client validation alone cannot protect commitments or verification.
 - Integrate the explicitly requested Sarvam service through server-only adapters and SARVAM_API_KEY with user consent; absent credentials must never produce fake AI output.
 - Use semantic charcoal/lime design tokens and manifest-only home-screen support; offline wallet and attendance actions are intentionally unsupported.
+- Build chat surfaces from the AI Elements components in src/components/ai-elements and render assistant text with MessageResponse; hand-built bubbles showed raw markdown.
