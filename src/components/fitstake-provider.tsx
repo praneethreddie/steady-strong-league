@@ -28,6 +28,7 @@ type Context = {
   data: Workspace | null;
   publicData: Awaited<ReturnType<typeof getPublicWorkspace>>;
   pending: boolean;
+  loadFailed: boolean;
   run: (d: FitMutation) => Promise<unknown>;
   authOpen: boolean;
   setAuthOpen: (v: boolean) => void;
@@ -88,6 +89,7 @@ export function FitStakeProvider({ children }: { children: ReactNode }) {
         data: workspace.data ?? null,
         publicData,
         pending: mutation.isPending,
+        loadFailed: !!user && workspace.isError && !workspace.data,
         run: (d) => mutation.mutateAsync(d),
         authOpen,
         setAuthOpen,

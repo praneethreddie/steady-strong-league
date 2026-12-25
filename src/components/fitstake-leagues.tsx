@@ -3,21 +3,22 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  ArrowUpRight,
+  Building2,
   Check,
+  ChevronRight,
   Copy,
   Globe,
   Lock,
   Plus,
+  ScanLine,
   Search,
-  ShieldCheck,
-  Trophy,
+  SlidersHorizontal,
+  Swords,
   Users,
-  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
-import { Panel, Pill, SectionTitle, FieldSelect, Empty } from "./fitstake-ui";
+import { Panel, Pill, SectionTitle, FieldSelect, Empty, Meter, PageHeading } from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,8 +31,66 @@ import {
 } from "@/components/ui/dialog";
 import { getLeagueScores, findInvitation, leagueSchema } from "@/lib/fitstake.functions";
 import { rupees, today, rankScores } from "@/lib/fitness";
+import { leagueTiming } from "@/lib/coach-context";
 import type { Database } from "@/integrations/supabase/types";
+
 type League = Database["public"]["Tables"]["leagues"]["Row"];
+
+const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const formatNames: Record<string, string> = {
+  public: "Public",
+  private: "Private",
+  "1v1": "1v1",
+  gym: "Gym",
+};
+const statusNames: Record<string, string> = {
+  draft: "Draft",
+  open: "Open",
+  active: "Active",
+  under_review: "Under review",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+const isClosed = (status: string) => status === "completed" || status === "cancelled";
+
+const shortDate = (value: string) =>
+  new Date(value + "T00:00:00Z").toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+
+export function FormatMark({ format }: { format: string }) {
+  const Icon =
+    format === "private" ? Lock : format === "1v1" ? Swords : format === "gym" ? Building2 : Globe;
+  return (
+    <span className={`format-mark format-${format}`} aria-hidden="true">
+      <Icon size={22} />
+    </span>
+  );
+}
+
+export function leagueProgressLabel(league: {
+  status: string;
+  start_date: string;
+  end_date: string;
+}) {
+  if (isClosed(league.status)) return statusNames[league.status] ?? league.status;
+  const timing = leagueTiming(today(), league);
+  if (timing.phase === "not_started")
+    return `Starts in ${timing.starts_in_days} ${timing.starts_in_days === 1 ? "day" : "days"}`;
+  if (timing.phase === "ended") return "Dates ended";
+  return `Day ${timing.total_days - timing.days_left_including_today + 1} of ${timing.total_days}`;
+}
+
+function timelinePercent(league: League) {
+  if (isClosed(league.status)) return 100;
+  const timing = leagueTiming(today(), league);
+  if (timing.phase === "not_started") return 0;
+  if (timing.phase === "ended") return 100;
+  return ((timing.total_days - timing.days_left_including_today + 1) / timing.total_days) * 100;
+}
+
 export function LeaguesPage({
   filter,
   q,
@@ -57,60 +116,137 @@ export function LeaguesPage({
   const [code, setCode] = useState("");
   const [found, setFound] = useState<League | null>(null);
   const find = useServerFn(findInvitation);
+  const [filters, setFilters] = useState(false);
   const [max, setMax] = useState("all");
   const [duration, setDuration] = useState("all");
   const [workouts, setWorkouts] = useState("all");
+  const view = filter === "mine" ? "mine" : filter === "history" ? "history" : "discover";
+  const activeFilters = [max, duration, workouts].filter((v) => v !== "all").length;
+  const membership = (leagueId: string) =>
+    ws.data?.members.find((m) => m.league_id === leagueId && m.user_id === ws.user?.id);
+  const inView = (l: League) => {
+    const member = membership(l.id);
+    const own = !!ws.user && l.owner_id === ws.user.id;
+    if (view === "mine") return !isClosed(l.status) && (member?.status === "joined" || own);
+    if (view === "history") return isClosed(l.status) && (!!member || own);
+    return (
+      !isClosed(l.status) &&
+      (filter !== "public" || l.visibility === "public") &&
+      (filter !== "private" || l.visibility === "private")
+    );
+  };
   const leagues = (ws.data?.leagues ?? ws.publicData.leagues).filter(
     (l) =>
       (!q || l.name.toLowerCase().includes(q.toLowerCase())) &&
-      (filter !== "mine" ||
-        ws.data?.members.some(
-          (m) => m.league_id === l.id && m.user_id === ws.user?.id && m.status === "joined",
-        )) &&
-      (filter !== "public" || l.visibility === "public") &&
-      (filter !== "private" || l.visibility === "private") &&
+      inView(l) &&
       (max === "all" || l.deposit_paise <= Number(max)) &&
       (duration === "all" ||
         (new Date(l.end_date).getTime() - new Date(l.start_date).getTime()) / 86400000 + 1 <=
           Number(duration)) &&
       (workouts === "all" || l.workouts_per_week === Number(workouts)),
   );
+  const emptyCopy =
+    view === "history"
+      ? {
+          title: "No finished leagues yet",
+          body: ws.user
+            ? "Completed and cancelled leagues you were part of appear here."
+            : "Sign in to see the leagues you have finished.",
+        }
+      : view === "mine"
+        ? {
+            title: "You’re not in a league yet",
+            body: ws.user
+              ? "Join one from Discover, use an invitation code, or create your own."
+              : "Sign in to see the leagues you have joined.",
+          }
+        : {
+            title: "No leagues match",
+            body: "Try another search or filter, or create a challenge with friends.",
+          };
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">BETTER, TOGETHER</div>
-          <h1>Find your kind of consistent.</h1>
-          <p>A shared goal. A little skin in the game. A stronger routine.</p>
-        </div>
-        <Button
-          onClick={() => {
-            if (ws.requireAccount()) setCreate(true);
-          }}
-        >
-          <Plus size={16} />
-          Create a league
-        </Button>
+    <div className="page-stack">
+      <PageHeading
+        title="Leagues"
+        sub="Commit together. All deposits are simulated."
+        action={
+          <Button
+            onClick={() => {
+              if (ws.requireAccount()) setCreate(true);
+            }}
+          >
+            <Plus size={16} />
+            Create
+          </Button>
+        }
+      />
+      <div className="segmented" role="group" aria-label="League view">
+        {[
+          { value: "all", view: "discover", label: "Discover" },
+          { value: "mine", view: "mine", label: "Current" },
+          { value: "history", view: "history", label: "History" },
+        ].map((t) => (
+          <button
+            type="button"
+            key={t.value}
+            aria-pressed={view === t.view}
+            onClick={() => onFilter(t.value)}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
-      <div className="league-toolbar">
-        <div className="tab-list">
-          {[
-            { value: "all", label: "Discover" },
-            { value: "mine", label: "My leagues" },
-            { value: "public", label: "Public" },
-            { value: "private", label: "Private" },
-          ].map((t) => (
-            <button
-              key={t.value}
-              className={filter === t.value ? "selected" : ""}
-              onClick={() => onFilter(t.value)}
-            >
-              {t.label}
-            </button>
-          ))}
+      <div className="toolbar">
+        <div className="search-field">
+          <Search size={18} />
+          <Input
+            aria-label="Search leagues"
+            placeholder="Search leagues"
+            value={q}
+            onChange={(e) => onSearch(e.target.value)}
+          />
         </div>
         <Button
           variant="outline"
+          size="icon"
+          className="relative h-12 w-12 shrink-0"
+          aria-label={activeFilters ? `Filters, ${activeFilters} applied` : "Filters"}
+          onClick={() => setFilters(true)}
+        >
+          <SlidersHorizontal size={18} />
+          {activeFilters > 0 && (
+            <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground">
+              {activeFilters}
+            </span>
+          )}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {view === "discover" ? (
+          <div className="chips" role="group" aria-label="League visibility">
+            {[
+              { value: "all", label: "All" },
+              { value: "public", label: "Public" },
+              { value: "private", label: "Private" },
+            ].map((t) => (
+              <button
+                type="button"
+                key={t.value}
+                aria-pressed={
+                  filter === t.value || (t.value === "all" && !["public", "private"].includes(filter))
+                }
+                onClick={() => onFilter(t.value)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span />
+        )}
+        <Button
+          variant="ghost"
+          className="text-primary"
           onClick={() => {
             if (ws.requireAccount()) setInvite(true);
           }}
@@ -119,96 +255,123 @@ export function LeaguesPage({
           Join with code
         </Button>
       </div>
-      <div className="league-filters">
-        <div className="search-field">
-          <Search size={17} />
-          <Input
-            aria-label="Search leagues"
-            placeholder="Search for your next challenge…"
-            value={q}
-            onChange={(e) => onSearch(e.target.value)}
-          />
-        </div>
-        <FieldSelect
-          label="Commitment"
-          value={max}
-          onChange={setMax}
-          items={[
-            { value: "all", label: "Any commitment" },
-            { value: "25000", label: "Up to ₹250" },
-            { value: "50000", label: "Up to ₹500" },
-            { value: "100000", label: "Up to ₹1,000" },
-          ]}
-        />
-        <FieldSelect
-          label="Duration"
-          value={duration}
-          onChange={setDuration}
-          items={[
-            { value: "all", label: "Any duration" },
-            { value: "21", label: "Up to 21 days" },
-            { value: "30", label: "Up to 30 days" },
-          ]}
-        />
-        <FieldSelect
-          label="Workouts"
-          value={workouts}
-          onChange={setWorkouts}
-          items={[
-            { value: "all", label: "Any weekly goal" },
-            ...Array.from({ length: 7 }, (_, i) => ({
-              value: String(i + 1),
-              label: `${i + 1} / week`,
-            })),
-          ]}
-        />
-      </div>
-      <div className="league-card-grid">
-        {leagues.map((l, i) => (
-          <Panel className="league-card" key={l.id}>
-            <div className={`league-card-top visual-${i % 3}`}>
-              <Trophy size={44} />
-              <span className="league-pattern">{String(l.workouts_per_week).padStart(2, "0")}</span>
-              <Pill kind="neutral">{l.demo ? "DEMO LEAGUE" : l.format.toUpperCase()}</Pill>
-            </div>
-            <div className="league-card-body">
-              <div className="flex justify-between">
-                <Pill>{l.status.toUpperCase()}</Pill>
-                <span className="muted text-xs">{l.workouts_per_week} workouts / week</span>
-              </div>
-              <h3>{l.name}</h3>
-              <p>{l.description}</p>
-              <div className="league-card-meta">
-                <span>
-                  <Users size={15} />
-                  {ws.data?.members.filter((m) => m.league_id === l.id && m.status === "joined")
-                    .length ?? 0}{" "}
-                  / {l.max_members} joined
-                </span>
-                <span>{l.start_date}</span>
-              </div>
-              <div className="league-card-bottom">
+      <div className="card-grid three">
+        {leagues.map((l) => {
+          const joinedCount =
+            ws.data?.members.filter((m) => m.league_id === l.id && m.status === "joined").length ??
+            0;
+          return (
+            <Panel className="league-card" key={l.id}>
+              <div className="league-card-head">
+                <FormatMark format={l.format} />
                 <div>
-                  <small>Simulated commitment</small>
-                  <strong>{rupees(l.deposit_paise)}</strong>
+                  <h3>{l.name}</h3>
+                  <div className="pill-row mt-1">
+                    <Pill kind="neutral">{formatNames[l.format] ?? l.format}</Pill>
+                    <Pill kind={l.status === "cancelled" ? "danger" : "lime"}>
+                      {statusNames[l.status] ?? l.status}
+                    </Pill>
+                    {l.demo && <Pill kind="apricot">Demo league</Pill>}
+                  </div>
                 </div>
+              </div>
+              {l.description && <p className="muted small clamp-2">{l.description}</p>}
+              <dl className="fact-grid">
+                <div>
+                  <dt>Simulated deposit</dt>
+                  <dd>{rupees(l.deposit_paise)}</dd>
+                </div>
+                <div>
+                  <dt>Weekly goal</dt>
+                  <dd>{l.workouts_per_week} visits</dd>
+                </div>
+              </dl>
+              <div className="flex flex-col gap-1.5">
+                <div className="small flex flex-wrap justify-between gap-x-3">
+                  <span className="font-bold">{leagueProgressLabel(l)}</span>
+                  <span className="muted">
+                    {shortDate(l.start_date)} – {shortDate(l.end_date)}
+                  </span>
+                </div>
+                <Meter value={timelinePercent(l)} label={`${l.name} timeline`} />
+              </div>
+              <div className="card-footer">
+                <span className="muted small flex items-center gap-1.5">
+                  <Users size={16} />
+                  {ws.user
+                    ? `${joinedCount} of ${l.max_members} joined`
+                    : `Up to ${l.max_members} people`}
+                  {membership(l.id)?.status === "joined" && <Pill kind="lavender">You’re in</Pill>}
+                </span>
                 <Link to="/leagues/$id" params={{ id: l.id }} className="outline-link">
-                  View challenge <ArrowUpRight size={16} />
+                  View challenge <ChevronRight size={16} />
                 </Link>
               </div>
-            </div>
-          </Panel>
-        ))}
+            </Panel>
+          );
+        })}
       </div>
       {!leagues.length && (
         <Panel>
-          <Empty
-            title="Your next league is out there"
-            body="Try another filter, enter an invitation code, or start a challenge with friends."
-          />
+          <Empty title={emptyCopy.title} body={emptyCopy.body} />
         </Panel>
       )}
       <CreateLeague open={create} onOpenChange={setCreate} />
+      <Dialog open={filters} onOpenChange={setFilters}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Filter leagues</DialogTitle>
+            <DialogDescription>Narrow the list by commitment, length and goal.</DialogDescription>
+          </DialogHeader>
+          <FieldSelect
+            label="Commitment"
+            value={max}
+            onChange={setMax}
+            items={[
+              { value: "all", label: "Any commitment" },
+              { value: "25000", label: "Up to ₹250" },
+              { value: "50000", label: "Up to ₹500" },
+              { value: "100000", label: "Up to ₹1,000" },
+            ]}
+          />
+          <FieldSelect
+            label="Duration"
+            value={duration}
+            onChange={setDuration}
+            items={[
+              { value: "all", label: "Any duration" },
+              { value: "21", label: "Up to 21 days" },
+              { value: "30", label: "Up to 30 days" },
+            ]}
+          />
+          <FieldSelect
+            label="Workouts"
+            value={workouts}
+            onChange={setWorkouts}
+            items={[
+              { value: "all", label: "Any weekly goal" },
+              ...Array.from({ length: 7 }, (_, i) => ({
+                value: String(i + 1),
+                label: `${i + 1} / week`,
+              })),
+            ]}
+          />
+          <div className="dialog-actions">
+            <Button
+              variant="outline"
+              disabled={!activeFilters}
+              onClick={() => {
+                setMax("all");
+                setDuration("all");
+                setWorkouts("all");
+              }}
+            >
+              Reset
+            </Button>
+            <Button onClick={() => setFilters(false)}>Show leagues</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog open={invite} onOpenChange={setInvite}>
         <DialogContent>
           <DialogHeader>
@@ -222,9 +385,12 @@ export function LeaguesPage({
             placeholder="e.g. A1B2C3D4E5"
             maxLength={20}
             value={code}
+            autoCapitalize="characters"
+            className="text-center font-bold tracking-widest"
             onChange={(e) => setCode(e.target.value.toUpperCase())}
           />
           <Button
+            size="lg"
             onClick={async () => {
               try {
                 const rows = await find({ data: { code } });
@@ -238,15 +404,15 @@ export function LeaguesPage({
             Find league
           </Button>
           {found && (
-            <Panel>
-              <h3>{found.name}</h3>
-              <p>{found.description}</p>
-              <p>
+            <Panel className="form-stack">
+              <h3 className="text-lg font-extrabold">{found.name}</h3>
+              <p className="muted small">{found.description}</p>
+              <p className="small font-bold">
                 {found.workouts_per_week} visits / week · {found.min_minutes} min each ·{" "}
                 {rupees(found.deposit_paise)} simulated
               </p>
-              <p>
-                {found.start_date} — {found.end_date}
+              <p className="muted small">
+                {shortDate(found.start_date)} – {shortDate(found.end_date)}
               </p>
               <Button
                 disabled={ws.pending}
@@ -262,9 +428,10 @@ export function LeaguesPage({
           )}
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }
+
 export function CreateLeague({
   open,
   onOpenChange,
@@ -296,15 +463,15 @@ export function CreateLeague({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="wide-dialog">
         <DialogHeader>
-          <DialogTitle>Make a commitment worth keeping.</DialogTitle>
+          <DialogTitle>Create a league</DialogTitle>
           <DialogDescription>
             Step {step} of 3 · All deposits and rewards are simulated.
           </DialogDescription>
         </DialogHeader>
         <div className="step-track">
-          {["Your challenge", "The commitment", "Review & create"].map((s, i) => (
+          {["Challenge", "Commitment", "Review"].map((s, i) => (
             <span key={s} className={i + 1 <= step ? "active" : ""}>
-              {i + 1}. {s}
+              {s}
             </span>
           ))}
         </div>
@@ -328,17 +495,29 @@ export function CreateLeague({
                 onChange={(e) => change("description", e.target.value)}
               />
             </label>
-            <FieldSelect
-              label="League format"
-              value={form.format}
-              onChange={(v) => change("format", v as typeof form.format)}
-              items={[
-                { value: "public", label: "Public · meet your community" },
-                { value: "private", label: "Private · your people only" },
-                { value: "1v1", label: "1v1 · friendly competition" },
-                { value: "gym", label: "Gym league · authorized owners" },
-              ]}
-            />
+            <div className="field">
+              <span>League format</span>
+              <div className="choice-grid" role="group" aria-label="League format">
+                {(
+                  [
+                    { value: "public", label: "Public", hint: "Meet your community" },
+                    { value: "private", label: "Private", hint: "Your people only" },
+                    { value: "1v1", label: "1v1", hint: "Friendly head to head" },
+                    { value: "gym", label: "Gym league", hint: "Authorized owners" },
+                  ] as const
+                ).map((o) => (
+                  <button
+                    type="button"
+                    key={o.value}
+                    aria-pressed={form.format === o.value}
+                    onClick={() => change("format", o.value)}
+                  >
+                    <strong>{o.label}</strong>
+                    <span>{o.hint}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="form-two">
               <label className="field">
                 Start date
@@ -366,6 +545,7 @@ export function CreateLeague({
               <Input
                 aria-label="Maximum participants"
                 type="number"
+                inputMode="numeric"
                 min={2}
                 max={100}
                 value={form.format === "1v1" ? 2 : form.max_members}
@@ -382,6 +562,7 @@ export function CreateLeague({
                 <Input
                   aria-label="Simulated deposit"
                   type="number"
+                  inputMode="decimal"
                   min={0}
                   max={100000}
                   value={form.deposit_paise / 100}
@@ -395,6 +576,7 @@ export function CreateLeague({
                 <Input
                   aria-label="Workouts per week"
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   max={7}
                   value={form.workouts_per_week}
@@ -407,6 +589,7 @@ export function CreateLeague({
               <Input
                 aria-label="Minimum session minutes"
                 type="number"
+                inputMode="numeric"
                 min={1}
                 max={240}
                 value={form.min_minutes}
@@ -416,11 +599,11 @@ export function CreateLeague({
             <div className="field">
               <span>Schedule · leave empty for a flexible weekly quota</span>
               <div className="schedule-picker">
-                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => (
+                {weekdays.map((d, i) => (
                   <button
+                    type="button"
                     key={d}
                     aria-pressed={form.schedule_days.includes(i + 1)}
-                    className={form.schedule_days.includes(i + 1) ? "selected" : ""}
                     onClick={() =>
                       change(
                         "schedule_days",
@@ -461,35 +644,39 @@ export function CreateLeague({
             </p>
           </div>
         ) : (
-          <div className="rules-preview">
-            <h3>{form.name || "Your league"}</h3>
-            <p>{form.description}</p>
-            <div className="rules-grid">
-              <span>
-                Format<strong>{form.format}</strong>
-              </span>
-              <span>
-                Duration
-                <strong>
-                  {form.start_date} → {form.end_date}
-                </strong>
-              </span>
-              <span>
-                Commitment<strong>{rupees(form.deposit_paise)} simulated</strong>
-              </span>
-              <span>
-                Weekly goal<strong>{form.workouts_per_week} verified sessions</strong>
-              </span>
-              <span>
-                Minimum session<strong>{form.min_minutes} minutes</strong>
-              </span>
-              <span>
-                Schedule
-                <strong>
-                  {form.schedule_days.length ? "Fixed workout days" : "Flexible weekly quota"}
-                </strong>
-              </span>
+          <div className="form-stack">
+            <div>
+              <h3 className="text-lg font-extrabold break-words">{form.name || "Your league"}</h3>
+              <p className="muted small break-words">{form.description}</p>
             </div>
+            <dl className="fact-grid">
+              <div>
+                <dt>Format</dt>
+                <dd>{formatNames[form.format]}</dd>
+              </div>
+              <div>
+                <dt>Dates</dt>
+                <dd>
+                  {form.start_date} → {form.end_date}
+                </dd>
+              </div>
+              <div>
+                <dt>Commitment</dt>
+                <dd>{rupees(form.deposit_paise)} simulated</dd>
+              </div>
+              <div>
+                <dt>Weekly goal</dt>
+                <dd>{form.workouts_per_week} verified sessions</dd>
+              </div>
+              <div>
+                <dt>Minimum session</dt>
+                <dd>{form.min_minutes} minutes</dd>
+              </div>
+              <div>
+                <dt>Schedule</dt>
+                <dd>{form.schedule_days.length ? "Fixed days" : "Flexible"}</dd>
+              </div>
+            </dl>
             <p className="notice">
               Complete every week’s commitment to recover your deposit. Forfeitures split equally
               among finishers. If nobody finishes, the highest consistency wins; tied leaders split
@@ -522,7 +709,7 @@ export function CreateLeague({
                 setStep((s) => s + 1);
               }}
             >
-              Continue <ArrowUpRight size={15} />
+              Continue
             </Button>
           ) : (
             <Button
@@ -541,7 +728,8 @@ export function CreateLeague({
                 await navigate({ to: "/leagues/$id", params: { id: response.result } });
               }}
             >
-              Create league <Check size={15} />
+              <Check size={16} />
+              Create league
             </Button>
           )}
         </div>
@@ -549,6 +737,7 @@ export function CreateLeague({
     </Dialog>
   );
 }
+
 export function LeagueDetail({ id }: { id: string }) {
   const ws = useFitStake();
   const league = (ws.data?.leagues ?? ws.publicData.leagues).find((l) => l.id === id);
@@ -575,85 +764,169 @@ export function LeagueDetail({ id }: { id: string }) {
   const member = ws.data?.members.find((m) => m.league_id === id && m.user_id === ws.user?.id);
   const owner = league.owner_id === ws.user?.id;
   const ranks = rankScores((scores.data ?? []).map((s) => Number(s.score)));
+  const standings = (scores.data ?? [])
+    .map((s, i) => ({ ...s, rank: ranks[i] ?? i + 1 }))
+    .sort((a, b) => Number(b.score) - Number(a.score));
+  const gym = (ws.data?.gyms ?? ws.publicData.gyms).find((g) => g.id === league.gym_id);
+  const joinNote =
+    member?.status === "left"
+      ? "You left this league, so you can’t rejoin."
+      : league.status !== "open"
+        ? "This league isn’t accepting participants."
+        : today() > league.start_date
+          ? "Joining closed when the league started."
+          : "";
+  const tone =
+    league.format === "private"
+      ? "tone-lavender"
+      : league.format === "1v1"
+        ? "tone-apricot"
+        : league.format === "gym"
+          ? "tone-forest"
+          : "tone-lime";
   return (
-    <>
-      <Link to="/leagues" className="text-link">
-        ← Back to leagues
-      </Link>
-      <div className="page-heading">
-        <div>
-          <Pill>{league.demo ? "DEMO LEAGUE" : league.status.toUpperCase()}</Pill>
-          <h1>{league.name}</h1>
-          <p>{league.description}</p>
+    <div className="page-stack">
+      <Panel className={`${tone} flex flex-col gap-3`}>
+        <div className="pill-row">
+          <Pill kind="white">{statusNames[league.status] ?? league.status}</Pill>
+          <Pill kind="white">{formatNames[league.format] ?? league.format}</Pill>
+          {league.demo && <Pill kind="white">Demo league</Pill>}
         </div>
-        <span className="detail-trophy">
-          <Trophy size={45} />
-        </span>
-      </div>
-      <div className="detail-grid">
-        <div>
+        <h1 className="text-[26px] font-extrabold leading-tight break-words">{league.name}</h1>
+        {league.description && <p className="muted break-words">{league.description}</p>}
+        <div className="flex flex-col gap-1.5">
+          <div className="small flex flex-wrap justify-between gap-x-3 font-bold">
+            <span>{leagueProgressLabel(league)}</span>
+            <span>
+              {shortDate(league.start_date)} – {shortDate(league.end_date)}
+            </span>
+          </div>
+          <Meter value={timelinePercent(league)} label="League timeline" />
+        </div>
+      </Panel>
+      <div className="detail-layout">
+        <div className="detail-column order-2 lg:order-1">
           <Panel>
-            <SectionTitle title="The commitment" caption="Clear rules. No surprises." />
-            <div className="rules-grid">
-              <span>
-                Starts<strong>{league.start_date}</strong>
-              </span>
-              <span>
-                Ends<strong>{league.end_date}</strong>
-              </span>
-              <span>
-                Weekly goal<strong>{league.workouts_per_week} workouts</strong>
-              </span>
-              <span>
-                Minimum duration<strong>{league.min_minutes} min</strong>
-              </span>
-              <span>
-                Capacity<strong>{league.max_members} participants</strong>
-              </span>
-              <span>
-                Schedule
-                <strong>
+            <SectionTitle title="Rules & schedule" caption="Clear rules. No surprises." />
+            <dl className="fact-grid">
+              <div>
+                <dt>Starts</dt>
+                <dd>{league.start_date}</dd>
+              </div>
+              <div>
+                <dt>Ends</dt>
+                <dd>{league.end_date}</dd>
+              </div>
+              <div>
+                <dt>Weekly goal</dt>
+                <dd>{league.workouts_per_week} workouts</dd>
+              </div>
+              <div>
+                <dt>Minimum duration</dt>
+                <dd>{league.min_minutes} min</dd>
+              </div>
+              <div>
+                <dt>Capacity</dt>
+                <dd>{league.max_members} participants</dd>
+              </div>
+              <div>
+                <dt>Schedule</dt>
+                <dd>
                   {league.schedule_days.length
-                    ? league.schedule_days
-                        .map((d) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][d - 1])
-                        .join(", ")
+                    ? league.schedule_days.map((d) => weekdays[d - 1]).join(", ")
                     : "Flexible weekly quota"}
-                </strong>
-              </span>
-            </div>
-            <p className="notice">
+                </dd>
+              </div>
+            </dl>
+            <p className="notice mt-3">
               Each visit requires fresh entry and exit photos, accurate GPS and server-verified
               duration. Planned rest days are protected. Extra workouts do not increase your rank.
             </p>
           </Panel>
-          <Panel className="mt-5">
+          <Panel>
+            <SectionTitle title="Who can join" />
+            <ul className="check-list">
+              <li>
+                <Check size={18} />
+                Join while the league is open, up to its start date.
+              </li>
+              <li>
+                <Check size={18} />A completed profile and enough simulated balance for the deposit.
+              </li>
+              {league.visibility === "private" && (
+                <li>
+                  <Check size={18} />A valid invitation code.
+                </li>
+              )}
+              {league.format === "gym" && (
+                <li>
+                  <Check size={18} />
+                  An approved membership at the league’s gym.
+                </li>
+              )}
+              {gym && (
+                <li>
+                  <Check size={18} />
+                  Permitted gym: {gym.name}
+                  {gym.status === "demo" ? " (demo, not verified)" : ""}.
+                </li>
+              )}
+              <li>
+                <Check size={18} />
+                Room for {league.max_members} people. Leaving is possible only before the start.
+              </li>
+            </ul>
+          </Panel>
+          <Panel>
+            <SectionTitle title="Rewards" />
+            <ul className="check-list">
+              <li>
+                <Check size={18} />
+                Complete your agreed schedule to earn back your simulated deposit.
+              </li>
+              <li>
+                <Check size={18} />
+                Eligible finishers share forfeited deposits equally. If nobody finishes, the most
+                consistent wins. Ties split equally.
+              </li>
+            </ul>
+            {league.reward_description && (
+              <p className="notice mt-3 break-words">{league.reward_description}</p>
+            )}
+          </Panel>
+          <Panel>
             <SectionTitle
-              title={league.format === "1v1" ? "Head to head" : "The consistency leaderboard"}
+              title={league.format === "1v1" ? "Head to head" : "Leaderboard"}
               caption="Ranked by agreed schedule completion, not intensity."
             />
-            {scores.data?.length ? (
-              scores.data
-                .sort((a, b) => Number(b.score) - Number(a.score))
-                .map((s) => (
-                  <div key={s.user_id} className="leader-row">
-                    <strong>
-                      #
-                      {1 +
-                        (scores.data ?? []).filter((o) => Number(o.score) > Number(s.score)).length}
-                    </strong>
+            {scores.isLoading ? (
+              <div className="skeleton-card" role="status" aria-label="Loading leaderboard" />
+            ) : scores.isError ? (
+              <p className="error-message" role="alert">
+                The leaderboard couldn’t load. Refresh to try again.
+              </p>
+            ) : standings.length ? (
+              <div className="list">
+                {standings.map((s) => (
+                  <div key={s.user_id} className="row">
+                    <span className={`rank-badge ${s.rank === 1 ? "first" : ""}`}>#{s.rank}</span>
                     <span className="avatar">{s.display_name.slice(0, 1)}</span>
-                    <div>
-                      <h4>{s.display_name}</h4>
+                    <div className="row-body">
+                      <h4>
+                        {s.display_name}
+                        {s.user_id === ws.user?.id ? " (you)" : ""}
+                      </h4>
                       <p>
                         {s.visits} of {s.required} required sessions
                       </p>
                     </div>
-                    <Pill>{Math.round(Number(s.score) * 100)}%</Pill>
+                    <span className="row-value">{Math.round(Number(s.score) * 100)}%</span>
                   </div>
-                ))
+                ))}
+              </div>
             ) : (
               <Empty
-                title="Every comeback starts at zero"
+                title="No standings yet"
                 body={
                   ws.user
                     ? "Participants and verified progress appear here after joining."
@@ -663,29 +936,22 @@ export function LeagueDetail({ id }: { id: string }) {
             )}
           </Panel>
         </div>
-        <div>
-          <Panel className="deposit-panel">
-            <Wallet size={27} />
-            <small>SIMULATED COMMITMENT</small>
-            <strong>{rupees(league.deposit_paise)}</strong>
-            <p>
-              Complete your agreed schedule.
-              <br />
-              Earn back your commitment.
-            </p>
-            <div className="reward-rules">
-              <ShieldCheck size={17} />
-              <p>
-                Eligible finishers share forfeited deposits equally. If nobody finishes, the most
-                consistent wins. Ties split equally.
-              </p>
+        <div className="detail-column order-1 lg:order-2">
+          <Panel className="form-stack">
+            <div>
+              <span className="label muted">Simulated commitment</span>
+              <span className="big-number">{rupees(league.deposit_paise)}</span>
             </div>
             {member?.status === "joined" ? (
               <>
-                <Pill>
-                  <Check size={13} />
-                  YOU’RE COMMITTED
-                </Pill>
+                <p className="success-message flex items-center gap-2">
+                  <Check size={18} />
+                  You’re committed.
+                </p>
+                <Link to="/attendance" className="primary-link">
+                  <ScanLine size={18} />
+                  Go to check-in
+                </Link>
                 {league.start_date > today() && (
                   <Button
                     variant="outline"
@@ -695,30 +961,32 @@ export function LeagueDetail({ id }: { id: string }) {
                     Leave & refund commitment
                   </Button>
                 )}
-                <Link to="/attendance" className="primary-link">
-                  Go to check-in <ArrowUpRight size={16} />
-                </Link>
               </>
             ) : (
-              <Button
-                disabled={ws.pending || league.status !== "open" || member?.status === "left"}
-                onClick={async () => {
-                  if (ws.requireAccount()) {
-                    await ws.run({ action: "join", id });
-                    toast.success("Commitment locked. You’re in!");
-                  }
-                }}
-              >
-                Accept rules & join <ArrowUpRight size={16} />
-              </Button>
+              <>
+                <Button
+                  size="lg"
+                  disabled={ws.pending || league.status !== "open" || member?.status === "left"}
+                  onClick={async () => {
+                    if (ws.requireAccount()) {
+                      await ws.run({ action: "join", id });
+                      toast.success("Commitment locked. You’re in!");
+                    }
+                  }}
+                >
+                  Accept rules & join
+                </Button>
+                {joinNote && <p className="notice">{joinNote}</p>}
+              </>
             )}
-            <small>No real money. No payment details.</small>
+            <p className="fine-print text-center">No real money. No payment details.</p>
           </Panel>
           {owner && (
-            <Panel className="mt-5">
+            <Panel className="form-stack">
               <SectionTitle title="Organizer controls" />
-              <p className="muted text-sm mb-3">
-                Invitation code: <strong className="text-foreground">{league.invite_code}</strong>
+              <p className="muted small">
+                Invitation code:{" "}
+                <strong className="text-foreground tracking-widest">{league.invite_code}</strong>
               </p>
               <Button
                 variant="outline"
@@ -731,13 +999,13 @@ export function LeagueDetail({ id }: { id: string }) {
                   toast.success("Invitation link copied");
                 }}
               >
-                <Copy size={15} />
+                <Copy size={16} />
                 Copy invitation link
               </Button>
               {league.status === "draft" && (
                 <Button onClick={() => void ws.run({ action: "publish", id })}>Open league</Button>
               )}
-              {!["completed", "cancelled"].includes(league.status) && (
+              {!isClosed(league.status) && (
                 <>
                   {league.end_date < today() && league.status !== "under_review" && (
                     <Button
@@ -755,6 +1023,7 @@ export function LeagueDetail({ id }: { id: string }) {
                   </Button>
                   <Button
                     variant="outline"
+                    className="text-destructive"
                     disabled={ws.pending}
                     onClick={() => {
                       if (window.confirm("Cancel this league and refund all simulated deposits?"))
@@ -769,6 +1038,6 @@ export function LeagueDetail({ id }: { id: string }) {
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

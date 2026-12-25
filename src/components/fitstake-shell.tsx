@@ -1,25 +1,25 @@
 import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
-  LayoutDashboard,
-  Trophy,
-  Utensils,
-  MessageCircle,
-  UserRound,
   Bell,
-  ChevronDown,
-  ShieldCheck,
-  Wallet,
-  ArrowUpRight,
-  LogOut,
-  X,
-  Globe,
+  Building2,
   Check,
+  ChevronLeft,
+  ChevronRight,
+  Dumbbell,
+  House,
+  Menu,
+  ScanLine,
+  ShieldCheck,
+  Trophy,
+  UserRound,
+  Utensils,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useFitStake } from "./fitstake-provider";
-import { Brand, Pill, FieldSelect } from "./fitstake-ui";
+import { Brand, FieldSelect } from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,169 +29,236 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { languages } from "@/lib/fitness";
-const nav = [
-  { to: "/" as const, label: "Home", icon: LayoutDashboard },
+import { languages, rupees } from "@/lib/fitness";
+
+const tabs = [
+  { to: "/" as const, label: "Home", icon: House },
   { to: "/leagues" as const, label: "Leagues", icon: Trophy },
+  { to: "/attendance" as const, label: "Check-in", icon: ScanLine },
   { to: "/nutrition" as const, label: "Nutrition", icon: Utensils },
-  { to: "/coach" as const, label: "AI Coach", icon: MessageCircle },
-  { to: "/profile" as const, label: "Profile", icon: UserRound },
+  { to: "/coach" as const, label: "Coach", icon: Dumbbell },
 ];
+
+const accountLinks = [
+  { to: "/profile" as const, label: "Profile & settings", icon: UserRound },
+  { to: "/wallet" as const, label: "Simulated wallet", icon: Wallet },
+  { to: "/gyms" as const, label: "Gyms", icon: Building2 },
+];
+const adminLink = { to: "/admin" as const, label: "Manage gym", icon: ShieldCheck };
+
+const subPages: Record<string, string> = {
+  "/profile": "Profile",
+  "/wallet": "Wallet",
+  "/gyms": "Gyms",
+  "/admin": "Manage gym",
+  "/auth": "Account",
+  "/reset-password": "Reset password",
+};
+
 export function AppShell({ children }: { children: ReactNode }) {
   const ws = useFitStake();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [notifications, setNotifications] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [language, setLanguage] = useState("en-IN");
   const unread = ws.data?.notifications.filter((n) => !n.read).length ?? 0;
+  const links = ws.data?.roles.length ? [...accountLinks, adminLink] : accountLinks;
+  const balance = (ws.data?.stats as Record<string, number> | undefined)?.["balance"];
+  const inLeague = path.startsWith("/leagues/") && path !== "/leagues/";
+  const subTitle = inLeague ? "League" : subPages[path];
+  const isActive = (to: string) =>
+    to === "/" ? path === "/" : path === to || path.startsWith(to + "/");
+  const signInPage = path === "/auth" || path === "/reset-password";
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <Link to="/" aria-label="FitStake home">
           <Brand />
         </Link>
-        <div className="nav-caption">YOUR WORKSPACE</div>
-        <nav aria-label="Main navigation">
-          {nav.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className={`nav-item ${path === n.to || (n.to === "/leagues" && path.startsWith("/leagues/")) ? "active" : ""}`}
-            >
+        <nav aria-label="Main navigation" className="flex flex-col gap-1">
+          {tabs.map((n) => (
+            <Link key={n.to} to={n.to} className={`side-link ${isActive(n.to) ? "active" : ""}`}>
               <n.icon size={20} />
-              <span>{n.label}</span>
-              {n.to === "/coach" && (
-                <span className="nav-ai" aria-hidden="true">
-                  AI
-                </span>
-              )}
+              {n.label}
             </Link>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <div className="sidebar-note">
-            <ShieldCheck size={22} />
-            <h4>
-              Your commitment.
-              <br />
-              Your comeback.
-            </h4>
-            <p>
-              A little accountability.
-              <br />A stronger version of you.
-            </p>
-            <Link to="/leagues">
-              Find your league <ArrowUpRight size={15} />
+        <div className="side-divider" />
+        <nav aria-label="Account" className="flex flex-col gap-1">
+          {links.map((n) => (
+            <Link key={n.to} to={n.to} className={`side-link ${isActive(n.to) ? "active" : ""}`}>
+              <n.icon size={20} />
+              {n.label}
             </Link>
-          </div>
-          <Link to="/wallet" className="nav-item">
-            <Wallet size={19} />
-            Simulated wallet
-          </Link>
-          <Link to="/gyms" className="nav-item">
-            <ShieldCheck size={19} />
-            My gym
-          </Link>
-          {!!ws.data?.roles.length && (
-            <Link to="/admin" className="nav-item">
-              <ShieldCheck size={19} />
-              Manage gym
-            </Link>
-          )}
-          <div className="sidebar-footer">
-            <span className="status-dot" /> BUILT FOR SHOWING UP
-          </div>
-        </div>
+          ))}
+        </nav>
+        <p className="side-note fine-print">All money on FitStake is simulated.</p>
       </aside>
       <div className="app-main">
         <header className="topbar">
-          <div className="mobile-brand">
-            <Brand />
-          </div>
-          <div className="breadcrumb">
-            Your workspace <span>/</span>{" "}
-            <strong>{nav.find((n) => n.to === path)?.label ?? "Leagues"}</strong>
+          <div className="topbar-lead">
+            {subTitle ? (
+              <>
+                <Link
+                  to={inLeague ? "/leagues" : "/"}
+                  className="icon-button"
+                  aria-label={inLeague ? "Back to leagues" : "Back to home"}
+                >
+                  <ChevronLeft size={21} />
+                </Link>
+                <span className="topbar-title">{subTitle}</span>
+              </>
+            ) : (
+              <Link to="/" aria-label="FitStake home" className="lg:hidden">
+                <Brand />
+              </Link>
+            )}
           </div>
           <div className="topbar-actions">
-            <div className="topbar-lang">
-              <Globe size={15} />
-              <FieldSelect
-                label="Interface language"
-                value={language}
-                onChange={(v) => {
-                  setLanguage(v);
-                  toast.info(
-                    "Language preference selected. Full interface translation requires Sarvam setup.",
-                  );
-                }}
-                items={languages.map((l) => ({ value: l.code, label: l.name }))}
-              />
-            </div>
+            {ws.user && balance !== undefined && (
+              <Link
+                to="/wallet"
+                className="wallet-chip"
+                aria-label={`Simulated wallet balance ${rupees(Number(balance))}`}
+              >
+                <Wallet size={16} />
+                {rupees(Number(balance))}
+              </Link>
+            )}
             <button
-              className="icon-button notification-button"
-              aria-label="Notifications"
+              type="button"
+              className="icon-button"
+              aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
               onClick={() => setNotifications(true)}
             >
               <Bell size={20} />
               {unread > 0 && <i />}
             </button>
-            <div className="topbar-divider" />
-            {ws.user ? (
-              <Link to="/profile" className="profile-button">
-                <span className="avatar">{ws.data?.profile.display_name.slice(0, 1) ?? "A"}</span>
-                <span>
-                  {ws.data?.profile.display_name ?? "Athlete"}
-                  <small>Let’s stay consistent</small>
-                </span>
-                <ChevronDown size={14} />
-              </Link>
-            ) : (
-              <Button size="sm" onClick={() => ws.setAuthOpen(true)}>
-                Get started <ArrowUpRight size={15} />
-              </Button>
+            {ws.ready && !ws.user && (
+              <Button onClick={() => ws.setAuthOpen(true)}>Sign in</Button>
             )}
+            <button
+              type="button"
+              className={ws.user ? "avatar-button" : "icon-button"}
+              aria-label="Open account menu"
+              onClick={() => setMenu(true)}
+            >
+              {ws.user ? (
+                <span className="avatar">{ws.data?.profile.display_name.slice(0, 1) || "A"}</span>
+              ) : (
+                <Menu size={20} />
+              )}
+            </button>
           </div>
         </header>
         <main className="page-content">
-          {!ws.user && (
-            <div className="demo-notice">
-              <span>
-                <span className="status-dot" /> DEMO WORKSPACE
-              </span>
+          {ws.ready && !ws.user && !signInPage && (
+            <div className="guest-banner">
               <p>
-                A little preview of your next chapter. Sample activity is not verified attendance.
+                <strong>Preview.</strong> Demo content is labelled and never counts as verified
+                attendance.
               </p>
-              <button onClick={() => ws.setAuthOpen(true)}>
-                Make it yours <ArrowUpRight size={14} />
-              </button>
+              <Button variant="secondary" onClick={() => ws.setAuthOpen(true)}>
+                Make it yours
+              </Button>
             </div>
           )}
-          {ws.user && !ws.data && <div className="notice">Loading your fitness workspace…</div>}
-          {ws.data && !ws.data.profile.onboarded && (
+          {ws.loadFailed && (
+            <div className="error-message mb-4 flex flex-wrap items-center gap-3" role="alert">
+              <span className="min-w-0 flex-1">We couldn’t load your fitness records.</span>
+              <Button variant="outline" onClick={() => void ws.refresh()}>
+                Try again
+              </Button>
+            </div>
+          )}
+          {ws.data && !ws.data.profile.onboarded && path !== "/profile" && (
             <div className="notice">
               Welcome! <Link to="/profile">Complete your onboarding</Link> to join your first
               league.
             </div>
           )}
           {children}
-          <footer className="page-footer">
-            <Brand />
-            <p>Consistency is the real win.</p>
-            <span>
-              <ShieldCheck size={13} /> All money on FitStake is simulated.
-            </span>
-          </footer>
+          {path !== "/coach" && (
+            <footer className="page-footer">
+              <ShieldCheck size={14} />
+              <span>All money on FitStake is simulated.</span>
+            </footer>
+          )}
         </main>
       </div>
       <nav className="bottom-nav" aria-label="Mobile navigation">
-        {nav.map((n) => (
-          <Link key={n.to} to={n.to} className={path === n.to ? "active" : ""}>
-            <n.icon size={20} />
-            <span>{n.label}</span>
+        {tabs.map((n) => (
+          <Link
+            key={n.to}
+            to={n.to}
+            className={`tab ${n.to === "/attendance" ? "tab-checkin" : ""} ${isActive(n.to) ? "active" : ""}`}
+          >
+            <span className="tab-icon">
+              <n.icon size={21} />
+            </span>
+            {n.label}
           </Link>
         ))}
       </nav>
       <AuthDialog />
+      <Sheet open={menu} onOpenChange={setMenu}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>
+              {ws.user ? (ws.data?.profile.display_name ?? "Your account") : "Explore FitStake"}
+            </SheetTitle>
+            <SheetDescription>
+              {ws.user ? "Your account and preferences." : "Sign in to keep your progress."}
+            </SheetDescription>
+          </SheetHeader>
+          <nav aria-label="Account menu" className="list mt-4">
+            {links.map((n) => (
+              <SheetClose asChild key={n.to}>
+                <Link to={n.to} className="row">
+                  <span className="row-icon">
+                    <n.icon size={20} />
+                  </span>
+                  <span className="row-body font-bold">{n.label}</span>
+                  <ChevronRight size={18} />
+                </Link>
+              </SheetClose>
+            ))}
+          </nav>
+          <div className="mt-4">
+            <FieldSelect
+              label="Interface language"
+              value={language}
+              onChange={(v) => {
+                setLanguage(v);
+                toast.info(
+                  "Language preference selected. Full interface translation requires Sarvam setup.",
+                );
+              }}
+              items={languages.map((l) => ({ value: l.code, label: l.name }))}
+            />
+          </div>
+          {!ws.user && (
+            <Button
+              className="mt-5 w-full"
+              onClick={() => {
+                setMenu(false);
+                ws.setAuthOpen(true);
+              }}
+            >
+              Sign in or create account
+            </Button>
+          )}
+        </SheetContent>
+      </Sheet>
       <Dialog open={notifications} onOpenChange={setNotifications}>
         <DialogContent>
           <DialogHeader>
@@ -201,17 +268,23 @@ export function AppShell({ children }: { children: ReactNode }) {
             </DialogDescription>
           </DialogHeader>
           {ws.data?.notifications.length ? (
-            ws.data.notifications.map((n) => (
-              <div className="notification-row" key={n.id}>
-                <Check size={18} />
-                <div>
-                  <h4>{n.title}</h4>
-                  <p>{n.body}</p>
+            <div className="list">
+              {ws.data.notifications.map((n) => (
+                <div className="row" key={n.id}>
+                  <span className="row-icon">
+                    {n.read ? <Check size={18} /> : <Bell size={18} />}
+                  </span>
+                  <div className="row-body">
+                    <h4>{n.title}</h4>
+                    <p>{n.body}</p>
+                  </div>
                 </div>
-              </div>
-            ))
+              ))}
+            </div>
           ) : (
-            <p className="muted py-6">You’re all caught up. Your updates will appear here.</p>
+            <p className="muted py-4 text-center">
+              You’re all caught up. Your updates will appear here.
+            </p>
           )}
           {ws.user && (
             <Button variant="outline" onClick={() => void ws.run({ action: "readNotifications" })}>
@@ -223,6 +296,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
 export function AuthDialog() {
   const ws = useFitStake();
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("signup");
@@ -309,6 +383,7 @@ export function AuthDialog() {
                 onChange={(e) => setName(e.target.value)}
                 maxLength={80}
                 required
+                autoComplete="name"
               />
             </label>
           )}
@@ -321,6 +396,7 @@ export function AuthDialog() {
               onChange={(e) => setEmail(e.target.value)}
               maxLength={255}
               required
+              autoComplete="email"
             />
           </label>
           {mode !== "forgot" && (
@@ -343,19 +419,19 @@ export function AuthDialog() {
               {message}
             </p>
           )}
-          <Button disabled={busy} type="submit">
+          <Button disabled={busy} type="submit" size="lg">
             {busy
               ? "Please wait…"
               : mode === "signup"
                 ? "Create account"
                 : mode === "forgot"
                   ? "Send recovery link"
-                  : "Sign in"}{" "}
-            <ArrowUpRight size={16} />
+                  : "Sign in"}
           </Button>
         </form>
         <div className="auth-links">
           <button
+            type="button"
             onClick={() => {
               setMode(mode === "signup" ? "login" : "signup");
               setMessage("");
@@ -363,7 +439,11 @@ export function AuthDialog() {
           >
             {mode === "signup" ? "Already a member? Sign in" : "New to FitStake? Create account"}
           </button>
-          {mode === "login" && <button onClick={() => setMode("forgot")}>Forgot password?</button>}
+          {mode === "login" && (
+            <button type="button" onClick={() => setMode("forgot")}>
+              Forgot password?
+            </button>
+          )}
         </div>
       </DialogContent>
     </Dialog>

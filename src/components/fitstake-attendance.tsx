@@ -1,8 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Check, Clock, MapPin, ShieldCheck, Timer, TriangleAlert } from "lucide-react";
+import {
+  Camera,
+  Check,
+  Clock,
+  LogOut,
+  MapPin,
+  ScanLine,
+  ShieldCheck,
+  FileCheck2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
-import { Panel, Pill, SectionTitle, FieldSelect, Empty } from "./fitstake-ui";
+import {
+  Panel,
+  Pill,
+  SectionTitle,
+  FieldSelect,
+  Empty,
+  PageHeading,
+  Segments,
+  LoadingCards,
+} from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -13,6 +31,22 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+
+const statusNames: Record<string, string> = {
+  active: "In progress",
+  verified: "Verified",
+  pending_review: "Waiting for review",
+  incomplete: "Incomplete",
+  rejected: "Rejected",
+};
+const statusKinds: Record<string, string> = {
+  active: "lavender",
+  verified: "lime",
+  pending_review: "warning",
+  incomplete: "warning",
+  rejected: "danger",
+};
+
 export function AttendancePage() {
   const ws = useFitStake();
   const active = ws.data?.sessions.find((s) => s.user_id === ws.user?.id && s.status === "active");
@@ -157,166 +191,216 @@ export function AttendancePage() {
       setBusy(false);
     }
   };
+  if (!ws.data)
+    return ws.loadFailed ? null : <LoadingCards label="Loading your attendance records" />;
+  const mine = ws.data.sessions.filter((s) => s.user_id === ws.user?.id);
+  const last = mine.find((s) => s.status !== "active");
+  const minimumReached = !!active && elapsed >= active.min_minutes * 60;
+  const minutesLeft = active ? Math.max(0, Math.ceil((active.min_minutes * 60 - elapsed) / 60)) : 0;
+  const steps = [
+    {
+      icon: Camera,
+      title: "Live entry photo",
+      text: "Taken now, inside the app.",
+      state: active ? "done" : "todo",
+      note: active ? "Recorded" : "",
+    },
+    {
+      icon: MapPin,
+      title: "GPS validation",
+      text: "Accurate location inside the gym’s area, checked on the server.",
+      state: active ? "done" : "todo",
+      note: active ? "Accepted at entry" : "",
+    },
+    {
+      icon: Clock,
+      title: "Minimum duration",
+      text: active ? `${active.min_minutes} minutes required.` : "Your session timer must finish.",
+      state: active ? (minimumReached ? "done" : "current") : "todo",
+      note: active ? (minimumReached ? "Reached" : `${minutesLeft} min to go`) : "",
+    },
+    {
+      icon: LogOut,
+      title: "Live exit photo",
+      text: "A fresh photo and location when you leave.",
+      state: minimumReached ? "current" : "todo",
+      note: minimumReached ? "Ready to capture" : "",
+    },
+    {
+      icon: FileCheck2,
+      title: "Evidence result",
+      text: "The visit counts only after verification.",
+      state: "todo",
+      note: active ? "Pending your exit" : "",
+    },
+  ];
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">PROOF OF SHOWING UP</div>
-          <h1>{active ? "You showed up. Make it count." : "Your next visit starts here."}</h1>
-          <p>Two photos. One gym. A commitment kept.</p>
-        </div>
-        <Pill>
-          <ShieldCheck size={14} />
-          DUAL VERIFICATION
-        </Pill>
-      </div>
-      <div className="detail-grid">
-        <Panel className="attendance-card">
-          <SectionTitle
-            title={active ? "Your active session" : "Ready when you are"}
-            caption="Photos and precise GPS stay private."
-          />
-          {active ? (
-            <>
-              <div className="session-timer">
-                <Timer size={25} />
-                <strong>
+    <div className="page-stack">
+      <PageHeading title="Check-in" sub="Two photos. One gym. A commitment kept." />
+      <div className="detail-layout">
+        <div className="detail-column">
+          <Panel className={`status-card ${active ? "tone-forest" : "tone-lime"}`}>
+            <div className="pill-row">
+              <Pill kind="white">{active ? "Session in progress" : "No active session"}</Pill>
+            </div>
+            {active ? (
+              <>
+                <h2 className="break-words">
+                  {gyms.find((g) => g.id === active.gym_id)?.name ?? "Your gym"}
+                </h2>
+                <div className="timer" role="timer" aria-label="Elapsed session time">
                   {String(Math.floor(elapsed / 3600)).padStart(2, "0")}:
                   {String(Math.floor((elapsed % 3600) / 60)).padStart(2, "0")}:
                   {String(elapsed % 60).padStart(2, "0")}
-                </strong>
-                <span>elapsed · calculated from your saved start time</span>
-              </div>
-              <p className="text-center muted">
-                {active.min_minutes} minutes required · Started{" "}
-                {new Date(active.started_at).toLocaleTimeString("en-IN")}
-              </p>
-              <div className="thin-progress">
-                <span
-                  style={{
-                    width: `${Math.min(100, (elapsed / (active.min_minutes * 60)) * 100)}%`,
-                  }}
-                />
-              </div>
-            </>
-          ) : (
-            <div className="attendance-steps">
-              <div>
-                <Camera />
-                <strong>1</strong>
-                <h4>Fresh entry photo</h4>
-              </div>
-              <div>
-                <MapPin />
-                <strong>2</strong>
-                <h4>Precise gym location</h4>
-              </div>
-              <div>
-                <Clock />
-                <strong>3</strong>
-                <h4>Minimum session</h4>
-              </div>
-              <div>
-                <ShieldCheck />
-                <strong>4</strong>
-                <h4>Exit photo + location</h4>
-              </div>
-            </div>
-          )}
-          <FieldSelect
-            label="Check-in gym"
-            value={gym}
-            onChange={(v) => {
-              if (!active) setGym(v);
-            }}
-            items={gyms.map((g) => ({
-              value: g.id,
-              label:
-                g.name +
-                (g.status === "demo"
-                  ? " · DEMO, not verified"
-                  : g.status === "pending"
-                    ? " · awaiting approval"
-                    : ""),
-            }))}
-          />
-          {error && (
-            <p className="error-message" role="alert">
-              {error}
-            </p>
-          )}
-          <Button className="w-full mt-5" onClick={() => void openCamera()}>
-            <Camera size={17} />
-            {active ? "Capture exit photo" : "Capture entry photo"}
-          </Button>
-          <p className="fine-print mt-4">
-            An entry photo alone never counts as verified. A valid exit, location and required
-            duration are mandatory. Closing the app does not reset your active session.
-          </p>
-        </Panel>
-        <Panel>
-          <ShieldCheck className="text-primary" size={30} />
-          <h3>Honest effort. Practical safeguards.</h3>
-          <p className="muted mt-4">
-            We validate your gym location, GPS accuracy, entry and exit evidence and minimum
-            duration on the server.
-          </p>
-          <p className="muted mt-4">
-            This shows attendance—not workout intensity. It cannot eliminate all cheating. No facial
-            recognition or background tracking.
-          </p>
-          <p className="notice mt-4">
-            Real-world gym approval is required. The development demo gym cannot create verified
-            real attendance.
-          </p>
-        </Panel>
-      </div>
-      <Panel className="mt-5">
-        <SectionTitle
-          title="Your attendance history"
-          caption="Recent sessions and appeal status."
-        />
-        {ws.data?.sessions.filter((s) => s.user_id === ws.user?.id).length ? (
-          ws.data.sessions
-            .filter((s) => s.user_id === ws.user?.id)
-            .map((s) => (
-              <div className="attendance-history" key={s.id}>
-                <ShieldCheck size={19} />
-                <div>
-                  <h4>{gyms.find((g) => g.id === s.gym_id)?.name ?? "Gym visit"}</h4>
-                  <p>
-                    {new Date(s.started_at).toLocaleString("en-IN")} · {s.reason}
-                  </p>
                 </div>
-                <Pill kind={s.status === "verified" ? "lime" : "neutral"}>
-                  {s.status.replace("_", " ")}
-                </Pill>
-                {["rejected", "incomplete", "pending_review"].includes(s.status) && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setAppealId(s.id);
-                      setAppeal("");
-                    }}
-                  >
-                    Appeal
-                  </Button>
-                )}
+                <Segments
+                  value={Math.min(elapsed / 60, active.min_minutes)}
+                  total={active.min_minutes}
+                  label="Minimum session time"
+                />
+                <p className="font-bold">
+                  {minimumReached
+                    ? "Minimum time reached. Capture your exit photo."
+                    : `${minutesLeft} of ${active.min_minutes} minutes to go.`}
+                </p>
+                <p className="muted small">
+                  Started {new Date(active.started_at).toLocaleTimeString("en-IN")} · calculated from
+                  your saved start time.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>Ready when you are.</h2>
+                <p className="muted">
+                  {last
+                    ? `Last visit: ${statusNames[last.status] ?? last.status} on ${new Date(last.started_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}.`
+                    : "You have no recorded visits yet."}
+                </p>
+              </>
+            )}
+          </Panel>
+
+          <Panel className="form-stack">
+            <FieldSelect
+              label="Check-in gym"
+              value={gym}
+              onChange={(v) => {
+                if (!active) setGym(v);
+              }}
+              items={gyms.map((g) => ({
+                value: g.id,
+                label:
+                  g.name +
+                  (g.status === "demo"
+                    ? " · DEMO, not verified"
+                    : g.status === "pending"
+                      ? " · awaiting approval"
+                      : ""),
+              }))}
+            />
+            {error && !camera && (
+              <p className="error-message" role="alert">
+                {error}
+              </p>
+            )}
+            <Button size="lg" onClick={() => void openCamera()}>
+              <Camera size={18} />
+              {active ? "Capture exit photo" : "Capture entry photo"}
+            </Button>
+            <p className="fine-print">
+              An entry photo alone never counts as verified. A valid exit, location and required
+              duration are mandatory. Closing the app does not reset your active session.
+            </p>
+          </Panel>
+
+          <Panel>
+            <SectionTitle title="How verification works" />
+            <ol className="steps">
+              {steps.map((step) => (
+                <li key={step.title} className={`step ${step.state}`}>
+                  <span className="step-dot" aria-hidden="true">
+                    {step.state === "done" ? <Check size={20} /> : <step.icon size={20} />}
+                  </span>
+                  <div className="step-body">
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
+                    {step.note && <span className="step-state">{step.note}</span>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Panel>
+        </div>
+
+        <div className="detail-column">
+          <Panel>
+            <SectionTitle
+              title="Attendance history"
+              caption="Recent sessions and appeal status."
+            />
+            {mine.length ? (
+              <div className="list">
+                {mine.map((s) => (
+                  <div className="row" key={s.id}>
+                    <span className="row-icon">
+                      <ScanLine size={19} />
+                    </span>
+                    <div className="row-body">
+                      <h4>{gyms.find((g) => g.id === s.gym_id)?.name ?? "Gym visit"}</h4>
+                      <p>{new Date(s.started_at).toLocaleString("en-IN")}</p>
+                      {s.reason && <p>{s.reason}</p>}
+                    </div>
+                    <Pill kind={statusKinds[s.status] ?? "neutral"}>
+                      {statusNames[s.status] ?? s.status.replace("_", " ")}
+                    </Pill>
+                    {["rejected", "incomplete", "pending_review"].includes(s.status) && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setAppealId(s.id);
+                          setAppeal("");
+                        }}
+                      >
+                        Appeal
+                      </Button>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))
-        ) : (
-          <Empty
-            title="Every habit starts with one visit"
-            body="Your privately recorded sessions will appear here."
-          />
-        )}
-        {ws.data?.appeals.map((a) => (
-          <div className="notice" key={a.id}>
-            Appeal: {a.status} · {a.response || "Waiting for an authorized reviewer"}
-          </div>
-        ))}
-      </Panel>
+            ) : (
+              <Empty
+                title="Every habit starts with one visit"
+                body="Your privately recorded sessions will appear here."
+              />
+            )}
+            {ws.data.appeals.map((a) => (
+              <div className="notice mt-2" key={a.id}>
+                Appeal: {a.status} · {a.response || "Waiting for an authorized reviewer"}
+              </div>
+            ))}
+          </Panel>
+
+          <Panel className="form-stack">
+            <SectionTitle
+              title="Honest effort, practical safeguards"
+              action={<ShieldCheck className="text-primary shrink-0" size={24} />}
+            />
+            <p className="muted small">
+              We validate your gym location, GPS accuracy, entry and exit evidence and minimum
+              duration on the server. Photos and precise GPS stay private.
+            </p>
+            <p className="muted small">
+              This shows attendance—not workout intensity. It cannot eliminate all cheating. No
+              facial recognition or background tracking.
+            </p>
+            <p className="notice">
+              Real-world gym approval is required. The development demo gym cannot create verified
+              real attendance.
+            </p>
+          </Panel>
+        </div>
+      </div>
       <Dialog
         open={camera}
         onOpenChange={(v) => {
@@ -340,9 +424,13 @@ export function AttendancePage() {
           ) : (
             <video ref={video} autoPlay playsInline muted className="camera-preview" />
           )}
-          {error && <p className="error-message">{error}</p>}
+          {error && (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          )}
           {capture ? (
-            <Button disabled={busy} onClick={() => void submit()}>
+            <Button size="lg" disabled={busy} onClick={() => void submit()}>
               {busy
                 ? "Validating location and evidence…"
                 : active
@@ -350,8 +438,8 @@ export function AttendancePage() {
                   : "Submit check-in"}
             </Button>
           ) : (
-            <Button onClick={takePhoto}>
-              <Camera size={16} />
+            <Button size="lg" onClick={takePhoto}>
+              <Camera size={18} />
               Capture photo
             </Button>
           )}
@@ -390,6 +478,6 @@ export function AttendancePage() {
           </Button>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }

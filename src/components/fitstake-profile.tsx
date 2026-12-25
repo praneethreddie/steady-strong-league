@@ -2,23 +2,39 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowUpRight,
-  Bell,
+  Building2,
   Camera,
-  Globe,
+  ChevronRight,
+  Gift,
+  Lock,
   LogOut,
-  MapPin,
+  Plus,
+  ScanLine,
   ShieldCheck,
   UserRound,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
-import { Panel, SectionTitle, FieldSelect, Pill, Empty } from "./fitstake-ui";
+import {
+  Panel,
+  SectionTitle,
+  FieldSelect,
+  Pill,
+  Empty,
+  PageHeading,
+  LoadingCards,
+} from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { languages, rupees } from "@/lib/fitness";
 export function ProfilePage() {
@@ -64,66 +80,56 @@ export function ProfilePage() {
   }, [ws.data]);
   if (!ws.user)
     return (
-      <>
-        <div className="page-heading">
-          <div>
-            <div className="eyebrow">YOUR FITNESS, YOUR WAY</div>
-            <h1>Make this space yours.</h1>
-            <p>A profile that keeps your preferences and progress together.</p>
-          </div>
-        </div>
+      <div className="page-stack">
+        <PageHeading title="Make this space yours" sub="Your preferences and progress together." />
         <Panel>
           <Empty
             title="Your next chapter is personal"
             body="Create an account to save your language, fitness goals and preferred gym. Sensitive information is optional."
-            action={
-              <Button onClick={() => ws.setAuthOpen(true)}>
-                Create your account <ArrowUpRight size={16} />
-              </Button>
-            }
+            action={<Button onClick={() => ws.setAuthOpen(true)}>Create your account</Button>}
           />
         </Panel>
-      </>
-    );
-  return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">YOUR FITNESS, YOUR WAY</div>
-          <h1>
-            {ws.data?.profile.onboarded
-              ? "Your personal playbook."
-              : "Let’s get to know your goals."}
-          </h1>
-          <p>Keep what matters. Skip what doesn’t. This is your journey.</p>
-        </div>
-        <Pill kind="neutral">PRIVATE PROFILE</Pill>
       </div>
-      <div className="detail-grid">
+    );
+  if (!ws.data)
+    return ws.loadFailed ? null : <LoadingCards label="Loading your profile" />;
+  const balance = Number((ws.data.stats as Record<string, number> | undefined)?.["balance"] ?? 0);
+  const links = [
+    { to: "/wallet" as const, label: "Simulated wallet", hint: rupees(balance), icon: Wallet },
+    { to: "/gyms" as const, label: "Gyms", hint: "Find or submit your gym", icon: Building2 },
+    { to: "/attendance" as const, label: "Attendance history", hint: "Visits and appeals", icon: ScanLine },
+    ...(ws.data.roles.length
+      ? [{ to: "/admin" as const, label: "Manage gym", hint: "Authorized tools", icon: ShieldCheck }]
+      : []),
+  ];
+  return (
+    <div className="page-stack">
+      <PageHeading
+        title={ws.data.profile.onboarded ? "Your profile" : "Let’s get to know your goals"}
+        sub="Keep what matters. Skip what doesn’t."
+      />
+      <div className="detail-layout">
         <form
-          className="profile-form"
+          className="detail-column"
           onSubmit={async (e) => {
             e.preventDefault();
             await ws.run({ action: "profile", value: form });
             toast.success("Your preferences are saved. Let’s show up.");
           }}
         >
-          <Panel>
-            <SectionTitle
-              title="The essentials"
-              caption="A few details to make FitStake feel like you."
-            />
-            <div className="profile-avatar-row">
+          <Panel className="form-stack">
+            <div className="profile-head">
               {avatar ? (
-                <img src={avatar} alt="Your profile" className="profile-avatar" />
+                <img src={avatar} alt="Your profile" className="avatar" />
               ) : (
-                <span className="profile-avatar">
-                  {form.display_name.slice(0, 1) || <UserRound size={26} />}
+                <span className="avatar">
+                  {form.display_name.slice(0, 1) || <UserRound size={28} />}
                 </span>
               )}
-              <label className="outline-link cursor-pointer">
-                <Camera size={15} />
-                Change photo
+              <div className="min-w-0 flex-1">
+                <label className="outline-link cursor-pointer focus-within:ring-2 focus-within:ring-ring">
+                  <Camera size={16} />
+                  Change photo
                 <input
                   className="sr-only"
                   type="file"
@@ -156,8 +162,9 @@ export function ProfilePage() {
                     toast.success("Profile photo updated");
                   }}
                 />
-              </label>
-              <small className="muted">Optional · stays private</small>
+                </label>
+                <p className="muted small mt-1">Optional · stays private</p>
+              </div>
             </div>
             <label className="field">
               Display name
@@ -191,6 +198,7 @@ export function ProfilePage() {
               Preferred workouts per week
               <Input
                 type="number"
+                inputMode="numeric"
                 aria-label="Preferred weekly workouts"
                 value={form.frequency}
                 min={1}
@@ -199,12 +207,9 @@ export function ProfilePage() {
               />
             </label>
           </Panel>
-          <Panel>
-            <SectionTitle
-              title="What brings you here?"
-              caption="Choose the goals that feel right for you."
-            />
-            <div className="goal-picks">
+          <Panel className="form-stack">
+            <SectionTitle title="What brings you here?" caption="Choose what feels right." />
+            <div className="chips">
               {[
                 "Build consistency",
                 "Feel stronger",
@@ -217,7 +222,6 @@ export function ProfilePage() {
                   type="button"
                   key={g}
                   aria-pressed={form.goals.includes(g)}
-                  className={form.goals.includes(g) ? "selected" : ""}
                   onClick={() =>
                     setForm((f) => ({
                       ...f,
@@ -242,20 +246,21 @@ export function ProfilePage() {
               ]}
             />
             <Link to="/gyms" className="text-link">
-              Can’t find your gym? Submit it for review <ArrowUpRight size={14} />
+              Can’t find your gym? Submit it for review
             </Link>
           </Panel>
-          <Panel>
+          <Panel className="form-stack">
             <SectionTitle
               title="A little more about you"
               caption="Entirely optional. Skip any sensitive information."
             />
-            <div className="form-two">
+            <div className="grid grid-cols-2 gap-3">
               <label className="field">
                 Height (cm)
                 <Input
                   aria-label="Height"
                   type="number"
+                  inputMode="decimal"
                   placeholder="Optional"
                   value={form.height ?? ""}
                   min={50}
@@ -273,6 +278,7 @@ export function ProfilePage() {
                 <Input
                   aria-label="Weight"
                   type="number"
+                  inputMode="decimal"
                   placeholder="Optional"
                   value={form.weight ?? ""}
                   min={10}
@@ -305,42 +311,40 @@ export function ProfilePage() {
               Show in-app workout reminders
             </label>
           </Panel>
-          <Button type="submit" disabled={ws.pending}>
-            {ws.data?.profile.onboarded ? "Save my preferences" : "Finish onboarding"}{" "}
-            <ArrowUpRight size={16} />
+          <Button type="submit" size="lg" disabled={ws.pending}>
+            {ws.data?.profile.onboarded ? "Save my preferences" : "Finish onboarding"}
           </Button>
         </form>
-        <div>
+        <div className="detail-column">
           <Panel>
-            <ShieldCheck className="text-primary" size={26} />
-            <h3>Your privacy is part of the plan.</h3>
-            <p className="muted mt-3">
+            <div className="list">
+              {links.map((n) => (
+                <Link key={n.to} to={n.to} className="row">
+                  <span className="row-icon">
+                    <n.icon size={20} />
+                  </span>
+                  <span className="row-body">
+                    <span className="block font-bold">{n.label}</span>
+                    <span className="muted small block">{n.hint}</span>
+                  </span>
+                  <ChevronRight size={18} />
+                </Link>
+              ))}
+            </div>
+          </Panel>
+          <Panel className="tone-lavender form-stack">
+            <ShieldCheck size={24} />
+            <h2 className="text-base font-extrabold">Your privacy is part of the plan</h2>
+            <p className="small">
               Your measurements, nutrition, attendance photos and detailed location stay private.
               League participants see your display name and consistency—not your evidence.
             </p>
-            <p className="muted mt-3">
-              No facial recognition.
-              <br />
-              No continuous location tracking.
-              <br />
-              No real money.
+            <p className="small">
+              No facial recognition. No continuous location tracking. No real money.
             </p>
-          </Panel>
-          <Panel className="mt-5">
-            <SectionTitle title="Your simulated wallet" />
-            <Wallet size={22} />
-            <strong className="wallet-small">
-              {rupees(
-                Number((ws.data?.stats as Record<string, number> | undefined)?.["balance"] ?? 0),
-              )}
-            </strong>
-            <Link to="/wallet" className="text-link">
-              View transaction history <ArrowUpRight size={15} />
-            </Link>
           </Panel>
           <Button
             variant="outline"
-            className="mt-5 w-full"
             onClick={async () => {
               await queryClient.cancelQueries();
               queryClient.removeQueries({ queryKey: ["workspace"] });
@@ -355,7 +359,7 @@ export function ProfilePage() {
           </Button>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 export function WalletPage() {
@@ -364,33 +368,117 @@ export function WalletPage() {
   const [creditAmount, setCreditAmount] = useState(50000);
   const [creditRequest, setCreditRequest] = useState("");
   const stats = (ws.data?.stats ?? {}) as Record<string, number>;
+  if (!ws.data)
+    return ws.loadFailed ? null : <LoadingCards label="Loading your simulated wallet" />;
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">A LITTLE SKIN IN THE GAME</div>
-          <h1>Commitment you can count on.</h1>
-          <p>Your simulated wallet. No cards. No real money. Just accountability.</p>
+    <div className="page-stack">
+      <PageHeading title="Wallet" sub="No cards. No real money. Just accountability." />
+      <div className="detail-layout">
+        <div className="detail-column">
+          <Panel className="tone-forest balance-card">
+            <Pill kind="white">100% simulated</Pill>
+            <span className="label">Available demo balance</span>
+            <span className="protein-number">{rupees(Number(stats["balance"] ?? 0))}</span>
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => {
+                if (!ws.requireAccount()) return;
+                setCreditRequest(crypto.randomUUID());
+                setCreditsOpen(true);
+              }}
+            >
+              <Plus size={18} />
+              Add credits
+            </Button>
+          </Panel>
+          <div className="duo-grid">
+            {[
+              { label: "Locked", key: "locked", icon: Lock, tone: "tone-apricot" },
+              { label: "Rewards", key: "rewards", icon: Gift, tone: "tone-lime" },
+            ].map((item) => (
+              <Panel key={item.key} className={`${item.tone} stat-tile`}>
+                <span>
+                  <item.icon size={16} />
+                  {item.label}
+                </span>
+                <strong className="big-number text-[24px]!">
+                  {rupees(Number(stats[item.key] ?? 0))}
+                </strong>
+                <p className="muted">Simulated</p>
+              </Panel>
+            ))}
+          </div>
+          <p className="notice">
+            Completing your agreed schedule returns your deposit. Forfeited deposits fund simulated
+            rewards. Cancelled leagues refund every participant. Every settlement can happen only
+            once.
+          </p>
         </div>
-        <Pill>100% SIMULATED</Pill>
+        <div className="detail-column">
+          <Panel>
+            <SectionTitle
+              title="Ledger"
+              caption="Recent simulated transactions. Your balance is calculated from the complete ledger."
+            />
+            {ws.data.wallet.length ? (
+              <div className="list">
+                {ws.data.wallet.map((w) => (
+                  <div className="row" key={w.id}>
+                    <span className="row-icon">
+                      <Wallet size={18} />
+                    </span>
+                    <div className="row-body">
+                      <h4>{w.description}</h4>
+                      <p>
+                        {new Date(w.created_at).toLocaleDateString("en-IN")} ·{" "}
+                        {w.kind.replace("_", " ")}
+                      </p>
+                    </div>
+                    <span className={`row-value ${w.amount_paise >= 0 ? "text-primary" : ""}`}>
+                      {w.amount_paise >= 0 ? "+" : ""}
+                      {rupees(w.amount_paise)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Empty
+                title="Your commitment story starts here"
+                body="Join a league to lock a simulated deposit. Transactions appear here."
+              />
+            )}
+          </Panel>
+        </div>
       </div>
-      <Button className="mb-5" onClick={() => {
-        if (!ws.requireAccount()) return;
-        setCreditRequest(crypto.randomUUID());
-        setCreditsOpen(true);
-      }}>
-        Add credits <Wallet size={16} />
-      </Button>
-      <Dialog open={creditsOpen} onOpenChange={(open) => { if (!ws.pending) setCreditsOpen(open); }}>
+      <Dialog
+        open={creditsOpen}
+        onOpenChange={(open) => {
+          if (!ws.pending) setCreditsOpen(open);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add simulated trial credits</DialogTitle>
-            <DialogDescription>Use these credits for challenge commitments. No real money is charged, no payment details are needed, and credits cannot be withdrawn.</DialogDescription>
+            <DialogDescription>
+              Use these credits for challenge commitments. No real money is charged, no payment
+              details are needed, and credits cannot be withdrawn.
+            </DialogDescription>
           </DialogHeader>
-          <FieldSelect label="Simulated credit amount" value={String(creditAmount)} onChange={(value) => setCreditAmount(Number(value))}
-            items={[50000, 100000, 250000].map((amount) => ({ value: String(amount), label: rupees(amount) + " · simulated" }))} />
+          <div className="chips" role="group" aria-label="Simulated credit amount">
+            {[50000, 100000, 250000].map((amount) => (
+              <button
+                type="button"
+                key={amount}
+                aria-pressed={creditAmount === amount}
+                onClick={() => setCreditAmount(amount)}
+              >
+                {rupees(amount)} · simulated
+              </button>
+            ))}
+          </div>
           <p className="notice">Trial only · this is not a real payment.</p>
-          <Button disabled={ws.pending || !ws.data} onClick={async () => {
+          <Button size="lg" className="h-auto whitespace-normal" disabled={ws.pending || !ws.data} onClick={async () => {
             try {
               await ws.run({ action: "trialCredits", amount: creditAmount as 50000 | 100000 | 250000, request_id: creditRequest });
               setCreditsOpen(false);
@@ -401,56 +489,7 @@ export function WalletPage() {
           </Button>
         </DialogContent>
       </Dialog>
-      <div className="wallet-stats">
-        {[
-          { label: "Available demo balance", key: "balance", icon: Wallet },
-          { label: "Locked commitments", key: "locked", icon: ShieldCheck },
-          { label: "Reward earnings", key: "rewards", icon: Wallet },
-        ].map((s) => (
-          <Panel key={s.key}>
-            <s.icon size={22} />
-            <p>{s.label}</p>
-            <strong>{rupees(Number(stats[s.key] ?? 0))}</strong>
-            <small>SIMULATED</small>
-          </Panel>
-        ))}
-      </div>
-      <Panel>
-        <SectionTitle
-          title="Your wallet story"
-          caption="Recent simulated transactions. Your full balance is calculated from the complete ledger."
-        />
-        {ws.data?.wallet.length ? (
-          ws.data.wallet.map((w) => (
-            <div className="transaction-row" key={w.id}>
-              <span className="transaction-icon">
-                <Wallet size={18} />
-              </span>
-              <div>
-                <h4>{w.description}</h4>
-                <p>
-                  {new Date(w.created_at).toLocaleDateString("en-IN")} · {w.kind.replace("_", " ")}
-                </p>
-              </div>
-              <strong className={w.amount_paise >= 0 ? "text-primary" : ""}>
-                {w.amount_paise >= 0 ? "+" : ""}
-                {rupees(w.amount_paise)}
-              </strong>
-            </div>
-          ))
-        ) : (
-          <Empty
-            title="Your commitment story starts here"
-            body="Sign up for a ₹2,500 demo balance. Join a league to lock a simulated deposit."
-            action={<Button onClick={() => ws.setAuthOpen(true)}>Get started</Button>}
-          />
-        )}
-      </Panel>
-      <div className="notice mt-5">
-        Completing your agreed schedule returns your deposit. Forfeited deposits fund simulated
-        rewards. Cancelled leagues refund every participant. Every settlement can happen only once.
-      </div>
-    </>
+    </div>
   );
 }
 export function ResetPasswordPage() {
@@ -498,10 +537,10 @@ export function ResetPasswordPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          <Button>Update password</Button>
+          <Button size="lg">Update password</Button>
         </form>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status" className="notice">{message}</p>}
       <Link to="/" className="text-link">
         Return home
       </Link>

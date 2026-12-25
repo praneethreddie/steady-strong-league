@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowUpRight, ChevronRight, Flame, Zap } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Dumbbell } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -8,19 +7,51 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+export function BrandMark() {
+  return (
+    <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="11" />
+      <rect x="7" y="17" width="4.4" height="8" rx="2.2" />
+      <rect x="13.8" y="12" width="4.4" height="13" rx="2.2" />
+      <rect x="20.6" y="7" width="4.4" height="18" rx="2.2" />
+    </svg>
+  );
+}
+
 export function Brand() {
   return (
     <span className="brand">
-      <span className="brand-symbol">
-        <Zap size={23} fill="currentColor" />
-      </span>
-      fitstake<span className="brand-dot">.</span>
+      <BrandMark />
+      FitStake
     </span>
   );
 }
+
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`panel ${className}`}>{children}</section>;
 }
+
+export function PageHeading({
+  title,
+  sub,
+  action,
+}: {
+  title: ReactNode;
+  sub?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="page-heading">
+      <div>
+        <h1>{title}</h1>
+        {sub && <p>{sub}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
 export function SectionTitle({
   title,
   caption,
@@ -40,46 +71,48 @@ export function SectionTitle({
     </div>
   );
 }
+
 export function Pill({ children, kind = "lime" }: { children: ReactNode; kind?: string }) {
   return <span className={`pill pill-${kind}`}>{children}</span>;
 }
-export function Ring({
-  value,
-  total,
-  size = 124,
-  label,
-}: {
-  value: number;
-  total: number;
-  size?: number;
-  label?: string;
-}) {
-  const radius = 46;
-  const circumference = 2 * Math.PI * radius;
+
+/** Progress drawn as beads: one per session up to 16, proportional beyond that. */
+export function Segments({ value, total, label }: { value: number; total: number; label: string }) {
+  const count = Math.max(1, Math.min(16, Math.round(total)));
   const ratio = total > 0 ? Math.min(1, value / total) : 0;
+  const filled = Math.floor(ratio * count + 0.001);
   return (
-    <div className="progress-ring" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 108 108" aria-hidden="true">
-        <circle cx="54" cy="54" r={radius} className="ring-track" />
-        <circle
-          cx="54"
-          cy="54"
-          r={radius}
-          className="ring-value"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - ratio)}
-        />
-      </svg>
-      <div>
-        <strong>
-          {value}
-          <span>/{total}</span>
-        </strong>
-        {label && <small>{label}</small>}
-      </div>
+    <div
+      className="segments"
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={Math.min(value, total)}
+    >
+      {Array.from({ length: count }, (_, i) => (
+        <i key={i} className={i < filled ? "on" : ""} />
+      ))}
     </div>
   );
 }
+
+export function Meter({ value, label }: { value: number; label: string }) {
+  const percent = Math.round(Math.max(0, Math.min(100, value)));
+  return (
+    <div
+      className="meter"
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent}
+    >
+      <span style={{ width: `${percent}%` }} />
+    </div>
+  );
+}
+
 export function FieldSelect({
   label,
   value,
@@ -109,6 +142,7 @@ export function FieldSelect({
     </label>
   );
 }
+
 export function Empty({
   title,
   body,
@@ -121,7 +155,7 @@ export function Empty({
   return (
     <div className="empty-state">
       <span>
-        <Flame size={25} />
+        <Dumbbell size={24} />
       </span>
       <h3>{title}</h3>
       <p>{body}</p>
@@ -129,14 +163,13 @@ export function Empty({
     </div>
   );
 }
-export function TextAction({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+
+export function LoadingCards({ label }: { label: string }) {
   return (
-    <Button variant="ghost" className="text-primary text-xs" onClick={onClick}>
-      {children}
-      <ChevronRight size={14} />
-    </Button>
+    <div className="page-stack" role="status" aria-label={label}>
+      <div className="skeleton-card tall" />
+      <div className="skeleton-card" />
+      <div className="skeleton-card" />
+    </div>
   );
-}
-export function ArrowIcon() {
-  return <ArrowUpRight size={16} />;
 }

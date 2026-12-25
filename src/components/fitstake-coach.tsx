@@ -1,10 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUp, Dumbbell, Globe, Mic, ShieldCheck, Square, Volume2 } from "lucide-react";
+import {
+  ArrowUp,
+  ChartNoAxesColumn,
+  Dumbbell,
+  Globe,
+  Lightbulb,
+  Mic,
+  ShieldCheck,
+  Square,
+  Volume2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
-import { Panel, Pill, FieldSelect } from "./fitstake-ui";
+import { Panel, FieldSelect } from "./fitstake-ui";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import {
   Conversation,
   ConversationContent,
@@ -61,9 +78,9 @@ function Glance() {
     { label: "Calories today", value: Math.round(stats["calories"] ?? 0) },
   ];
   return (
-    <Panel className="glance-panel">
-      <h3>Your numbers right now</h3>
-      <dl className="glance-grid">
+    <Panel className="tone-lavender">
+      <h2 className="mb-3 text-base font-extrabold">Your numbers right now</h2>
+      <dl className="fact-grid">
         {items.map((item) => (
           <div key={item.label}>
             <dt>{item.label}</dt>
@@ -71,8 +88,30 @@ function Glance() {
           </div>
         ))}
       </dl>
-      <p>{league ? league.name : "Join a league to track days left."}</p>
+      <p className="small mt-3 break-words">
+        {league ? league.name : "Join a league to track days left."}
+      </p>
     </Panel>
+  );
+}
+
+function AboutCoach() {
+  return (
+    <>
+      <Glance />
+      <Panel>
+        <Globe size={22} />
+        <h2 className="mt-2 text-base font-extrabold">A little closer to home</h2>
+        <p className="muted small">Speak in English, Telugu, Hindi, Tamil, Kannada or Malayalam.</p>
+      </Panel>
+      <Panel>
+        <ShieldCheck size={22} />
+        <h2 className="mt-2 text-base font-extrabold">Honest answers</h2>
+        <p className="muted small">
+          Your coach quotes only what you have logged. If it doesn’t know, it says so.
+        </p>
+      </Panel>
+    </>
   );
 }
 
@@ -84,6 +123,8 @@ export function CoachPage() {
   const [picked, setLanguage] = useState<string | null>(null);
   const language = picked ?? ws.data?.profile.language ?? "en-IN";
   const [consent, setConsent] = useState(false);
+  const [about, setAbout] = useState(false);
+  const [ideas, setIdeas] = useState(false);
   const [recording, setRecording] = useState(false);
   const [audio, setAudio] = useState("");
   const recorder = useRef<MediaRecorder | null>(null);
@@ -197,30 +238,42 @@ export function CoachPage() {
     }
   };
   const messages = ws.data?.messages ?? [];
+  const loading = !!ws.user && !ws.data && !ws.loadFailed;
+  const hasChat = messages.length > 0 || mutation.isPending;
+  const suggestions = (
+    <div className="suggestions">
+      {questions.map((q) => (
+        <button
+          type="button"
+          key={q}
+          onClick={() => {
+            setText(q);
+            setIdeas(false);
+          }}
+        >
+          {q}
+        </button>
+      ))}
+    </div>
+  );
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">SUPPORT THAT SPEAKS YOUR LANGUAGE</div>
-          <h1>In your corner. In your language.</h1>
-          <p>Answers built from your own workouts, meals and league.</p>
-        </div>
-        {status.data && (
-          <Pill kind={status.data.configured ? "lime" : "neutral"}>
-            {status.data.configured ? "SARVAM CONNECTED" : "SARVAM SETUP PENDING"}
-          </Pill>
-        )}
-      </div>
-      <div className="coach-layout">
-        <Panel className="chat-panel">
-          <div className="chat-header">
-            <span className="coach-avatar">
-              <Dumbbell size={21} />
-            </span>
-            <div className="chat-title">
-              <h3>Your FitStake coach</h3>
-              <p>Supportive. Personal. Never judgmental.</p>
-            </div>
+    <div className="coach-layout">
+      <Panel className="chat-panel">
+        <div className="chat-header">
+          <span className="coach-avatar">
+            <Dumbbell size={21} />
+          </span>
+          <div className="chat-title">
+            <h1>Coach</h1>
+            <p>
+              {status.data
+                ? status.data.configured
+                  ? "Sarvam connected"
+                  : "Sarvam setup pending"
+                : "Your FitStake coach"}
+            </p>
+          </div>
+          <div className="chat-language">
             <FieldSelect
               label="Coach language"
               value={language}
@@ -228,133 +281,148 @@ export function CoachPage() {
               items={languages.map((l) => ({ value: l.code, label: l.name }))}
             />
           </div>
-          {messages.length || mutation.isPending ? (
-            <Conversation className="chat-messages">
-              <ConversationContent className="chat-content">
-                {messages.map((m) => (
-                  <Message
-                    key={m.id}
-                    from={m.role === "assistant" ? "assistant" : "user"}
-                    className="chat-message"
-                  >
-                    {m.role === "assistant" && <CoachName />}
-                    <MessageContent>
-                      {m.role === "assistant" ? (
-                        <MessageResponse
-                          className="coach-answer"
-                          controls={false}
-                          components={{ img: () => null }}
-                        >
-                          {m.content}
-                        </MessageResponse>
-                      ) : (
-                        <p className="user-text">{m.content}</p>
-                      )}
-                    </MessageContent>
-                    {m.role === "assistant" && (
-                      <button
-                        type="button"
-                        className="listen-button"
-                        onClick={() => void listen(m.content)}
-                      >
-                        <Volume2 size={14} />
-                        Listen
-                      </button>
-                    )}
-                  </Message>
-                ))}
-                {mutation.isPending && (
-                  <>
-                    <Message from="user" className="chat-message">
-                      <MessageContent>
-                        <p className="user-text">{mutation.variables}</p>
-                      </MessageContent>
-                    </Message>
-                    <Message from="assistant" className="chat-message">
-                      <CoachName />
-                      <Shimmer>Checking your progress…</Shimmer>
-                    </Message>
-                  </>
-                )}
-              </ConversationContent>
-              <ConversationScrollButton aria-label="Jump to latest message" />
-            </Conversation>
-          ) : (
-            <div className="coach-welcome">
-              <span className="coach-avatar large">
-                <Dumbbell size={34} />
-              </span>
-              <h2>Small questions. Stronger habits.</h2>
-              <p>
-                Ask about days left, workouts remaining or what you have eaten. Your coach reads
-                your own records.
-              </p>
-              {status.data && !status.data.configured && (
-                <div className="notice">
-                  Sarvam is not connected yet. No generated answers or recordings are sent.
-                </div>
-              )}
-            </div>
-          )}
-          {audio && <audio controls autoPlay src={audio} className="chat-audio" />}
-          <div className="quick-questions">
-            {questions.map((q) => (
-              <button type="button" key={q} onClick={() => setText(q)}>
-                {q}
-              </button>
-            ))}
-          </div>
-          <div className="chat-composer">
-            <PromptInput onSubmit={(message) => submit(message.text)}>
-              <PromptInputTextarea
-                aria-label="Message your coach"
-                placeholder="Ask about your week, meals or league…"
-                value={text}
-                maxLength={2000}
-                onChange={(e) => setText(e.target.value)}
-              />
-              <PromptInputFooter className="justify-between">
-                <PromptInputButton
-                  aria-label={recording ? "Stop recording" : "Record voice message"}
-                  onClick={() => void record()}
-                >
-                  {recording ? <Square size={17} /> : <Mic size={17} />}
-                </PromptInputButton>
-                <PromptInputSubmit
-                  aria-label="Send message"
-                  status={mutation.isPending ? "submitted" : "ready"}
-                  disabled={mutation.isPending || !text.trim()}
-                >
-                  {mutation.isPending ? undefined : <ArrowUp size={17} />}
-                </PromptInputSubmit>
-              </PromptInputFooter>
-            </PromptInput>
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              Allow my messages, recordings, meals and fitness progress to be sent to Sarvam. Photos
-              and detailed GPS are excluded.
-            </label>
-            <p>Encouragement, not medical advice.</p>
-          </div>
-        </Panel>
-        <div className="coach-side">
-          <Glance />
-          <Panel>
-            <Globe size={24} />
-            <h3>A little closer to home.</h3>
-            <p>Speak in English, Telugu, Hindi, Tamil, Kannada or Malayalam.</p>
-          </Panel>
-          <Panel>
-            <ShieldCheck size={24} />
-            <h3>Honest answers.</h3>
-            <p>Your coach quotes only what you have logged. If it doesn’t know, it says so.</p>
-          </Panel>
+          <button
+            type="button"
+            className="icon-button coach-only-mobile"
+            aria-label="Your numbers and coach info"
+            onClick={() => setAbout(true)}
+          >
+            <ChartNoAxesColumn size={19} />
+          </button>
         </div>
+        {loading ? (
+          <div className="coach-welcome" role="status">
+            <Shimmer>Loading your conversation…</Shimmer>
+          </div>
+        ) : hasChat ? (
+          <Conversation className="chat-messages">
+            <ConversationContent className="chat-content">
+              {messages.map((m) => (
+                <Message
+                  key={m.id}
+                  from={m.role === "assistant" ? "assistant" : "user"}
+                  className="chat-message"
+                >
+                  {m.role === "assistant" && <CoachName />}
+                  <MessageContent>
+                    {m.role === "assistant" ? (
+                      <MessageResponse
+                        className="coach-answer"
+                        controls={false}
+                        components={{ img: () => null }}
+                      >
+                        {m.content}
+                      </MessageResponse>
+                    ) : (
+                      <p className="user-text">{m.content}</p>
+                    )}
+                  </MessageContent>
+                  {m.role === "assistant" && (
+                    <button
+                      type="button"
+                      className="listen-button"
+                      onClick={() => void listen(m.content)}
+                    >
+                      <Volume2 size={16} />
+                      Listen
+                    </button>
+                  )}
+                </Message>
+              ))}
+              {mutation.isPending && (
+                <>
+                  <Message from="user" className="chat-message">
+                    <MessageContent>
+                      <p className="user-text">{mutation.variables}</p>
+                    </MessageContent>
+                  </Message>
+                  <Message from="assistant" className="chat-message">
+                    <CoachName />
+                    <Shimmer>Checking your progress…</Shimmer>
+                  </Message>
+                </>
+              )}
+            </ConversationContent>
+            <ConversationScrollButton aria-label="Jump to latest message" />
+          </Conversation>
+        ) : (
+          <div className="coach-welcome">
+            <h2>Small questions. Stronger habits.</h2>
+            <p>Your coach reads your own records. Try one of these.</p>
+            {status.data && !status.data.configured && (
+              <div className="notice">
+                Sarvam is not connected yet. No generated answers or recordings are sent.
+              </div>
+            )}
+            {suggestions}
+          </div>
+        )}
+        {audio && <audio controls autoPlay src={audio} className="chat-audio" />}
+        {hasChat && (
+          <>
+            {ideas && <div className="suggestion-drawer">{suggestions}</div>}
+            <button
+              type="button"
+              className="suggestion-toggle"
+              aria-expanded={ideas}
+              onClick={() => setIdeas((v) => !v)}
+            >
+              <Lightbulb size={16} />
+              {ideas ? "Hide suggestions" : "Suggestions"}
+            </button>
+          </>
+        )}
+        <div className="chat-composer">
+          <PromptInput onSubmit={(message) => submit(message.text)}>
+            <PromptInputTextarea
+              aria-label="Message your coach"
+              placeholder="Ask your coach…"
+              value={text}
+              maxLength={2000}
+              onChange={(e) => setText(e.target.value)}
+            />
+            <PromptInputFooter className="justify-between">
+              <PromptInputButton
+                aria-label={recording ? "Stop recording" : "Record voice message"}
+                onClick={() => void record()}
+              >
+                {recording ? <Square size={18} /> : <Mic size={18} />}
+              </PromptInputButton>
+              <PromptInputSubmit
+                aria-label="Send message"
+                status={mutation.isPending ? "submitted" : "ready"}
+                disabled={mutation.isPending || !text.trim()}
+              >
+                {mutation.isPending ? undefined : <ArrowUp size={18} />}
+              </PromptInputSubmit>
+            </PromptInputFooter>
+          </PromptInput>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+            />
+            Allow my messages, recordings, meals and fitness progress to be sent to Sarvam. Photos
+            and detailed GPS are excluded.
+          </label>
+          <p>Encouragement, not medical advice.</p>
+        </div>
+      </Panel>
+      <div className="coach-side">
+        <AboutCoach />
       </div>
-    </>
+      <Sheet open={about} onOpenChange={setAbout}>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>About your coach</SheetTitle>
+            <SheetDescription>Your numbers, languages and how answers work.</SheetDescription>
+          </SheetHeader>
+          <div className="sheet-stack mt-4">
+            <AboutCoach />
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
   );
 }

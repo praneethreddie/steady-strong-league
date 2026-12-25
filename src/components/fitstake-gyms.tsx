@@ -1,8 +1,15 @@
 import { useState } from "react";
-import { MapPin, Plus, Search, ShieldCheck, Users } from "lucide-react";
+import { Building2, MapPin, Plus, Search, ShieldCheck, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
-import { Panel, Pill, SectionTitle, Empty } from "./fitstake-ui";
+import {
+  Panel,
+  Pill,
+  SectionTitle,
+  Empty,
+  PageHeading,
+  LoadingCards,
+} from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,24 +36,23 @@ export function GymsPage() {
     g.name.toLowerCase().includes(q.toLowerCase()),
   );
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">YOUR PLACE TO SHOW UP</div>
-          <h1>Find your home for stronger habits.</h1>
-          <p>Choose a gym or submit yours for a real-world review.</p>
-        </div>
-        <Button
-          onClick={() => {
-            if (ws.requireAccount()) setOpen(true);
-          }}
-        >
-          <Plus size={16} />
-          Submit a gym
-        </Button>
-      </div>
-      <div className="search-field mb-5">
-        <Search size={17} />
+    <div className="page-stack">
+      <PageHeading
+        title="Gyms"
+        sub="Choose a gym or submit yours for a real-world review."
+        action={
+          <Button
+            onClick={() => {
+              if (ws.requireAccount()) setOpen(true);
+            }}
+          >
+            <Plus size={16} />
+            Submit a gym
+          </Button>
+        }
+      />
+      <div className="search-field flex-none">
+        <Search size={18} />
         <Input
           aria-label="Search gyms"
           placeholder="Search your gym…"
@@ -54,25 +60,35 @@ export function GymsPage() {
           onChange={(e) => setQ(e.target.value)}
         />
       </div>
-      <div className="league-card-grid">
+      <div className="card-grid three">
         {gyms.map((g) => (
           <Panel key={g.id} className="gym-card">
-            <span className="gym-emblem">
-              <MapPin size={30} />
-            </span>
-            <Pill kind={g.status === "verified" ? "lime" : "neutral"}>
-              {g.status.toUpperCase()}
-            </Pill>
-            <h3>{g.name}</h3>
-            <p>{g.address}</p>
-            <div className="gym-details">
-              <span>
-                Hours <strong>{g.operating_hours}</strong>
+            <div className="league-card-head">
+              <span className="format-mark format-public">
+                <MapPin size={22} />
               </span>
-              <span>
-                Geofence <strong>{g.radius_m} metres</strong>
-              </span>
+              <div>
+                <h3>{g.name}</h3>
+                <Pill kind={g.status === "verified" ? "lime" : "apricot"}>
+                  {g.status === "demo"
+                    ? "Demo, not verified"
+                    : g.status === "verified"
+                      ? "Verified"
+                      : "Pending approval"}
+                </Pill>
+              </div>
             </div>
+            <p className="muted small break-words">{g.address}</p>
+            <dl className="fact-grid">
+              <div>
+                <dt>Hours</dt>
+                <dd>{g.operating_hours}</dd>
+              </div>
+              <div>
+                <dt>Geofence</dt>
+                <dd>{g.radius_m} metres</dd>
+              </div>
+            </dl>
             {g.status === "demo" ? (
               <p className="notice">
                 Development demonstration only. Not a verified real-world gym; cannot verify
@@ -85,6 +101,7 @@ export function GymsPage() {
             ) : (
               <Button
                 variant="outline"
+                className="mt-auto"
                 disabled={
                   ws.pending ||
                   ws.data?.gymMembers.some((m) => m.gym_id === g.id && m.user_id === ws.user?.id)
@@ -102,6 +119,11 @@ export function GymsPage() {
           </Panel>
         ))}
       </div>
+      {!gyms.length && (
+        <Panel>
+          <Empty title="No gyms found" body="Try another name, or submit your gym for review." />
+        </Panel>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
@@ -200,7 +222,7 @@ export function GymsPage() {
           </form>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }
 export function AdminPage() {
@@ -212,6 +234,8 @@ export function AdminPage() {
   const [editGym, setEditGym] = useState("");
   const [gymForm, setGymForm] = useState({ name: "", address: "", operating_hours: "" });
   const [response, setResponse] = useState("");
+  if (!ws.data)
+    return ws.loadFailed ? null : <LoadingCards label="Loading your authorized workspace" />;
   if (!allowed)
     return (
       <Panel>
@@ -222,126 +246,140 @@ export function AdminPage() {
       </Panel>
     );
   const gyms = ws.data?.gyms.filter((g) => admin || g.owner_id === ws.user?.id) ?? [];
+  const requests = ws.data.gymMembers.filter((m) => m.status === "requested");
+  const flagged = ws.data.sessions.filter((s) =>
+    ["pending_review", "incomplete", "rejected"].includes(s.status),
+  );
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">KEEP YOUR COMMUNITY SHOWING UP</div>
-          <h1>Your gym’s accountability hub.</h1>
-          <p>Manage membership, gym approvals and private attendance reviews.</p>
-        </div>
-        <Pill>{admin ? "ADMINISTRATOR" : "GYM OWNER"}</Pill>
-      </div>
-      <div className="wallet-stats">
+    <div className="page-stack">
+      <PageHeading
+        title="Manage gym"
+        sub="Membership, approvals and private attendance reviews."
+        action={<Pill kind="lavender">{admin ? "Administrator" : "Gym owner"}</Pill>}
+      />
+      <dl className="grid grid-cols-3 gap-2 m-0">
         {[
-          { label: "Your gyms", value: gyms.length },
-          { label: "Visible members", value: ws.data?.gymMembers.length ?? 0 },
+          { label: "Your gyms", value: gyms.length, tone: "tone-lime" },
+          { label: "Visible members", value: ws.data.gymMembers.length, tone: "tone-lavender" },
           {
             label: "Recent verified visits",
-            value: ws.data?.sessions.filter((s) => s.status === "verified").length ?? 0,
+            value: ws.data.sessions.filter((s) => s.status === "verified").length,
+            tone: "tone-apricot",
           },
         ].map((item) => (
-          <Panel key={item.label}>
-            <p>{item.label}</p>
-            <strong>{item.value}</strong>
-            <small>AUTHORIZED WORKSPACE · RECENT RECORDS</small>
-          </Panel>
-        ))}
-      </div>
-      <Panel>
-        <SectionTitle title="Gym profiles" />
-        {gyms.map((g) => (
-          <div className="transaction-row" key={g.id}>
-            <MapPin size={19} />
-            <div>
-              <h4>{g.name}</h4>
-              <p>{g.address}</p>
-            </div>
-            <Pill kind="neutral">{g.status}</Pill>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setEditGym(g.id);
-                setGymForm({
-                  name: g.name,
-                  address: g.address,
-                  operating_hours: g.operating_hours,
-                });
-              }}
-            >
-              Edit profile
-            </Button>
-            {admin && g.status === "pending" && (
-              <Button
-                disabled={ws.pending}
-                onClick={() =>
-                  void ws.run({
-                    action: "manageGym",
-                    id: g.id,
-                    operation: "approve_gym",
-                    member: null,
-                  })
-                }
-              >
-                Approve real gym
-              </Button>
-            )}
+          <div key={item.label} className={`panel stat-tile ${item.tone}`}>
+            <dt className="text-xs font-bold">{item.label}</dt>
+            <dd className="big-number m-0 mt-auto">{item.value}</dd>
           </div>
         ))}
+      </dl>
+      <Panel>
+        <SectionTitle title="Gym profiles" />
+        <div className="list">
+          {gyms.map((g) => (
+            <div className="row" key={g.id}>
+              <span className="row-icon">
+                <Building2 size={19} />
+              </span>
+              <div className="row-body">
+                <h4>{g.name}</h4>
+                <p>{g.address}</p>
+              </div>
+              <Pill kind={g.status === "pending" ? "warning" : "neutral"}>{g.status}</Pill>
+              <div className="row-actions">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setEditGym(g.id);
+                    setGymForm({
+                      name: g.name,
+                      address: g.address,
+                      operating_hours: g.operating_hours,
+                    });
+                  }}
+                >
+                  Edit profile
+                </Button>
+                {admin && g.status === "pending" && (
+                  <Button
+                    disabled={ws.pending}
+                    onClick={() =>
+                      void ws.run({
+                        action: "manageGym",
+                        id: g.id,
+                        operation: "approve_gym",
+                        member: null,
+                      })
+                    }
+                  >
+                    Approve real gym
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+        {!gyms.length && <p className="muted small">No gym profiles yet.</p>}
       </Panel>
-      <Panel className="mt-5">
+      <Panel>
         <SectionTitle title="Membership requests" />
-        {ws.data?.gymMembers
-          .filter((m) => m.status === "requested")
-          .map((m) => (
-            <div className="transaction-row" key={m.id}>
-              <Users size={18} />
-              <div>
+        <div className="list">
+          {requests.map((m) => (
+            <div className="row" key={m.id}>
+              <span className="row-icon">
+                <Users size={18} />
+              </span>
+              <div className="row-body">
                 <h4>{gyms.find((g) => g.id === m.gym_id)?.name}</h4>
                 <p>Member {m.user_id.slice(0, 8)}</p>
               </div>
-              <Button
-                onClick={() =>
-                  void ws.run({
-                    action: "manageGym",
-                    id: m.gym_id,
-                    operation: "approve_member",
-                    member: m.user_id,
-                  })
-                }
-              >
-                Approve
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() =>
-                  void ws.run({
-                    action: "manageGym",
-                    id: m.gym_id,
-                    operation: "reject_member",
-                    member: m.user_id,
-                  })
-                }
-              >
-                Decline
-              </Button>
+              <div className="row-actions">
+                <Button
+                  onClick={() =>
+                    void ws.run({
+                      action: "manageGym",
+                      id: m.gym_id,
+                      operation: "approve_member",
+                      member: m.user_id,
+                    })
+                  }
+                >
+                  Approve
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    void ws.run({
+                      action: "manageGym",
+                      id: m.gym_id,
+                      operation: "reject_member",
+                      member: m.user_id,
+                    })
+                  }
+                >
+                  Decline
+                </Button>
+              </div>
             </div>
           ))}
+        </div>
+        {!requests.length && <p className="muted small">No requests are waiting.</p>}
       </Panel>
-      <Panel className="mt-5">
+      <Panel>
         <SectionTitle
           title="Flagged attendance & appeals"
           caption="Private evidence is visible only to authorized reviewers."
         />
-        {ws.data?.sessions
-          .filter((s) => ["pending_review", "incomplete", "rejected"].includes(s.status))
-          .map((s) => (
-            <div className="transaction-row" key={s.id}>
-              <ShieldCheck size={18} />
-              <div>
+        <div className="list">
+          {flagged.map((s) => (
+            <div className="row" key={s.id}>
+              <span className="row-icon">
+                <ShieldCheck size={18} />
+              </span>
+              <div className="row-body">
                 <h4>{gyms.find((g) => g.id === s.gym_id)?.name}</h4>
                 <p>
-                  {s.status} · {s.reason}
+                  {s.status.replace("_", " ")} · {s.reason}
                 </p>
               </div>
               <Button
@@ -367,6 +405,8 @@ export function AdminPage() {
               </Button>
             </div>
           ))}
+        </div>
+        {!flagged.length && <p className="muted small">Nothing needs review.</p>}
       </Panel>
       <Dialog
         open={!!review}
@@ -445,7 +485,7 @@ export function AdminPage() {
           </DialogHeader>
           {(["name", "address", "operating_hours"] as const).map((k) => (
             <label className="field" key={k}>
-              {k.replace("_", " ")}
+              <span className="capitalize">{k.replace("_", " ")}</span>
               <Input
                 aria-label={"Edit gym " + k}
                 value={gymForm[k]}
@@ -465,6 +505,6 @@ export function AdminPage() {
           </Button>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }
