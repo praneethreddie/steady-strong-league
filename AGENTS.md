@@ -37,3 +37,4 @@ use the editor.
 - Manifest-only home-screen support; offline wallet and attendance actions are intentionally unsupported.
 - Build chat surfaces from the AI Elements components in src/components/ai-elements and render assistant text with MessageResponse; hand-built bubbles showed raw markdown.
 - Ringo's voice conversation is a browser turn loop (silence detection, then the Sarvam speech, chat and voice server functions) rather than a realtime call, keeping one consent, context and history path.
+- Personal workout plans use authenticated server functions and owner-scoped exercise/completion tables, separate from attendance verification so checklist actions cannot affect league eligibility.

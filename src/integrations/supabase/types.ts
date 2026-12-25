@@ -963,6 +963,88 @@ export type Database = {
           },
         ]
       }
+      workout_completions: {
+        Row: {
+          created_at: string
+          exercise_id: string
+          user_id: string
+          workout_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exercise_id: string
+          user_id: string
+          workout_date: string
+        }
+        Update: {
+          created_at?: string
+          exercise_id?: string
+          user_id?: string
+          workout_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_completions_exercise_id_user_id_fkey"
+            columns: ["exercise_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "workout_exercises"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "workout_completions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_exercises: {
+        Row: {
+          created_at: string
+          days: number[]
+          id: string
+          name: string
+          notes: string
+          reps: string
+          sets: number
+          tutorial_url: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          days?: number[]
+          id?: string
+          name: string
+          notes?: string
+          reps: string
+          sets: number
+          tutorial_url?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          days?: number[]
+          id?: string
+          name?: string
+          notes?: string
+          reps?: string
+          sets?: number
+          tutorial_url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_exercises_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

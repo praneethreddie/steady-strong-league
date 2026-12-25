@@ -1,5 +1,8 @@
 # FitStake
 
+- [x] Ringo adversarial checks: 23 live scope decisions and browser replies checked; calendar, formatted empty-log wording and focused urgent-health support repaired; 58 tests pass
+- [x] Workout plan in app navigation: editable exercises, saved daily completion checks and free exercise tutorial links; add/edit/check/reload/delete and phone layout verified
+
 - [x] Fitness-only Ringo scope: shared text/voice server gate, polite redirects; live Sarvam topic checks and browser text refusal verified (physical voice check remains external)
 
 - [x] Accounts, onboarding, navigation and visual system

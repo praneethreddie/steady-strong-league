@@ -4,6 +4,7 @@ import {
   Bell,
   Building2,
   Check,
+  Dumbbell,
   ChevronLeft,
   ChevronRight,
   House,
@@ -48,6 +49,7 @@ const tabs = [
 ];
 
 const accountLinks = [
+  { to: "/workouts" as const, label: "Workout plan", icon: Dumbbell },
   { to: "/profile" as const, label: "Profile & settings", icon: UserRound },
   { to: "/wallet" as const, label: "Simulated wallet", icon: Wallet },
   { to: "/gyms" as const, label: "Gyms", icon: Building2 },
@@ -55,6 +57,7 @@ const accountLinks = [
 const adminLink = { to: "/admin" as const, label: "Manage gym", icon: ShieldCheck };
 
 const subPages: Record<string, string> = {
+  "/workouts": "Workout plan",
   "/profile": "Profile",
   "/wallet": "Wallet",
   "/gyms": "Gyms",

@@ -38,6 +38,11 @@ const context = buildCoachContext({
 const league = Array.isArray(context.leagues_joined) ? context.leagues_joined[0] : undefined;
 
 describe("coach knows the member's past data", () => {
+  it("provides explicit calendar dates for relative-day questions", () => {
+    expect(context.today).toBe("2026-12-25");
+    expect(context.yesterday).toBe("2026-12-24");
+    expect(context.tomorrow).toBe("2026-12-26");
+  });
   it("counts how many days and workouts are left", () => {
     expect(league?.days_left_including_today).toBe(25);
     expect(league?.this_week).toMatchObject({

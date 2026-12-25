@@ -43,6 +43,7 @@ import { useCoachVoice } from "./fitstake-coach-voice";
 import { RingoCallScreen, useRingoCall } from "./fitstake-voice-call";
 import { languages, today } from "@/lib/fitness";
 import { leagueTiming } from "@/lib/coach-context";
+import { correctCoachCalendar } from "@/lib/coach-reply-safety";
 
 const questions = [
   "How many days are left in my league?",
@@ -321,7 +322,7 @@ export function CoachPage({
                             controls={false}
                             components={{ img: () => null }}
                           >
-                            {m.content}
+                            {correctCoachCalendar(m.content, m.created_at.slice(0, 10))}
                           </MessageResponse>
                         ) : (
                           <p className="user-text">{m.content}</p>
@@ -333,7 +334,13 @@ export function CoachPage({
                           className="listen-button"
                           disabled={voice.pending !== null}
                           aria-pressed={voice.active === m.id}
-                          onClick={() => void voice.listen(m.id, m.content, m.language ?? language)}
+                          onClick={() =>
+                            void voice.listen(
+                              m.id,
+                              correctCoachCalendar(m.content, m.created_at.slice(0, 10)),
+                              m.language ?? language,
+                            )
+                          }
                         >
                           {voice.pending === m.id ? (
                             <LoaderCircle size={16} className="animate-spin" />

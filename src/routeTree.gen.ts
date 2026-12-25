@@ -17,6 +17,7 @@ import { Route as GymsRouteImport } from './routes/gyms'
 import { Route as LeaguesRouteImport } from './routes/leagues'
 import { Route as NutritionRouteImport } from './routes/nutrition'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as WorkoutsRouteImport } from './routes/workouts'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAttendanceRouteImport } from './routes/_authenticated/attendance'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
@@ -63,6 +64,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkoutsRoute = WorkoutsRouteImport.update({
+  id: '/workouts',
+  path: '/workouts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/leagues': typeof LeaguesRouteWithChildren
   '/nutrition': typeof NutritionRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/workouts': typeof WorkoutsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/gyms': typeof GymsRoute
   '/nutrition': typeof NutritionRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/workouts': typeof WorkoutsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/attendance': typeof AuthenticatedAttendanceRoute
   '/profile': typeof AuthenticatedProfileRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/leagues': typeof LeaguesRouteWithChildren
   '/nutrition': typeof NutritionRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/workouts': typeof WorkoutsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/attendance': typeof AuthenticatedAttendanceRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/leagues'
     | '/nutrition'
     | '/reset-password'
+    | '/workouts'
     | '/admin'
     | '/attendance'
     | '/profile'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/gyms'
     | '/nutrition'
     | '/reset-password'
+    | '/workouts'
     | '/admin'
     | '/attendance'
     | '/profile'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/leagues'
     | '/nutrition'
     | '/reset-password'
+    | '/workouts'
     | '/_authenticated/admin'
     | '/_authenticated/attendance'
     | '/_authenticated/profile'
@@ -197,6 +209,7 @@ export interface RootRouteChildren {
   LeaguesRoute: typeof LeaguesRouteWithChildren
   NutritionRoute: typeof NutritionRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  WorkoutsRoute: typeof WorkoutsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -255,6 +268,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workouts': {
+      id: '/workouts'
+      path: '/workouts'
+      fullPath: '/workouts'
+      preLoaderRoute: typeof WorkoutsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -341,6 +361,7 @@ const rootRouteChildren: RootRouteChildren = {
   LeaguesRoute: LeaguesRouteWithChildren,
   NutritionRoute: NutritionRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  WorkoutsRoute: WorkoutsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

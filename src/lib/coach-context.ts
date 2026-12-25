@@ -114,6 +114,7 @@ export function buildCoachContext(records: {
   return {
     today,
     yesterday: addDays(today, -1),
+    tomorrow: addDays(today, 1),
     profile: records.profile,
     simulated_wallet_rupees: {
       available: records.wallet.balance_paise / 100,

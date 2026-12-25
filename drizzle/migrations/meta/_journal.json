@@ -57,6 +57,13 @@
       "when": 1798191064615,
       "tag": "0007_simulated_trial_credits",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798209349281,
+      "tag": "0008_personal_workout_plans",
+      "breakpoints": true
     }
   ]
 }
