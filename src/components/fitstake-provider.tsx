@@ -12,7 +12,7 @@ const WorkspaceContext=createContext<Context|null>(null);
 export function FitStakeProvider({children}:{children:ReactNode}){
  const [user,setUser]=useState<User|null>(null);const [ready,setReady]=useState(false);const [authOpen,setAuthOpen]=useState(false);
  const {data:publicData}=useSuspenseQuery(publicOptions);const client=useQueryClient();const get=useServerFn(getWorkspace);const mutate=useServerFn(mutateWorkspace);
- useEffect(()=>{const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{setUser(session?.user??null);setReady(true);});void supabase.auth.getUser().then(({data})=>{setUser(data.user);setReady(true);});return()=>subscription.unsubscribe();},[]);
+ useEffect(()=>{const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event)){setUser(session?.user??null);setReady(true);if(event==='SIGNED_OUT')client.removeQueries({queryKey:['workspace']});}});void supabase.auth.getUser().then(({data})=>{setUser(data.user);setReady(true);});return()=>subscription.unsubscribe();},[]);
  const workspace=useQuery({queryKey:['workspace',user?.id],queryFn:()=>get(),enabled:!!user,retry:1});
  useEffect(()=>{if(workspace.error)toast.error(workspace.error.message);},[workspace.error]);
  const refresh=async()=>{await Promise.all([client.invalidateQueries({queryKey:['workspace']}),client.invalidateQueries({queryKey:['public-workspace']}),client.invalidateQueries({queryKey:['scores']})]);};

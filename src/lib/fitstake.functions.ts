@@ -1,13 +1,16 @@
 import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 import {requireSupabaseAuth} from '@/integrations/supabase/auth-middleware';
-import {supabase} from '@/integrations/supabase/client';
+import {publicClient} from './public-workspace.server';
+import {setResponseHeader} from '@tanstack/react-start/server';
 export const getPublicWorkspace=createServerFn({method:'GET'}).handler(async()=>{
+ const supabase=publicClient();
  const [leagues,gyms,foods]=await Promise.all([supabase.from('leagues').select('*').eq('visibility','public').neq('status','draft').order('created_at',{ascending:false}).limit(100),supabase.from('gyms').select('*').order('name').limit(100),supabase.from('food_items').select('*').order('name').limit(100)]);
  if(leagues.error||gyms.error||foods.error)throw new Error('Could not load FitStake. Please try again.');
  return {leagues:leagues.data??[],gyms:gyms.data??[],foods:foods.data??[]};
 });
 export const getWorkspace=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+ setResponseHeader('Cache-Control','private, no-store');
  const db=context.supabase; const uid=context.userId;
  const [profile,leagues,members,sessions,logs,goals,wallet,notifications,roles,appeals,messages,gyms,gymMembers,stats]=await Promise.all([
  db.from('profiles').select('*').eq('id',uid).single(),db.from('leagues').select('*').order('created_at',{ascending:false}).limit(100),db.from('league_members').select('*').order('joined_at',{ascending:false}).limit(500),db.from('attendance_sessions').select('*').order('started_at',{ascending:false}).limit(100),db.from('food_logs').select('*, food_items(*)').order('log_date',{ascending:false}).limit(200),db.from('nutrition_goals').select('*').eq('user_id',uid).single(),db.from('wallet_transactions').select('*').order('created_at',{ascending:false}).limit(100),db.from('notifications').select('*').order('created_at',{ascending:false}).limit(100),db.from('user_roles').select('*').eq('user_id',uid),db.from('attendance_appeals').select('*').order('created_at',{ascending:false}).limit(100),db.from('coach_messages').select('*').order('created_at').limit(100),db.from('gyms').select('*').order('name').limit(100),db.from('gym_memberships').select('*').limit(100),db.rpc('athlete_summary')]);
@@ -45,7 +48,7 @@ export const mutateWorkspace=createServerFn({method:'POST'}).middleware([require
  case 'requestMembership':result=await db.from('gym_memberships').insert({user_id:uid,gym_id:data.id,status:'requested'});break;
  case 'manageGym':result=await db.rpc('manage_gym',{gid:data.id,action:data.operation,...(data.member?{member:data.member}:{})});break;
  case 'review':result=await db.rpc('review_attendance',{sid:data.id,decision:data.decision,explanation:data.explanation});break;
- case 'attendance':{if(!data.path.startsWith(uid+'/'))throw new Error('Invalid evidence owner');const photo=await db.storage.from('attendance-evidence').download(data.path);if(photo.error||!photo.data)throw new Error('Evidence upload unavailable');const bytes=await photo.data.arrayBuffer();const header=new Uint8Array(bytes);if(bytes.byteLength>5000000||header[0]!==255||header[1]!==216)throw new Error('Valid JPEG evidence required');const digest=await crypto.subtle.digest('SHA-256',bytes);const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');result=await db.rpc('attendance_action',{phase:data.phase,gid:data.gym_id,...(data.session_id?{sid:data.session_id}:{}),lat:data.lat,lon:data.lon,accuracy:data.accuracy,path:data.path,hash});break;}
+ case 'attendance':{if(!data.path.startsWith(uid+'/'))throw new Error('Invalid evidence owner');const photo=await db.storage.from('attendance-evidence').download(data.path);if(photo.error||!photo.data)throw new Error('Evidence upload unavailable');const bytes=await photo.data.arrayBuffer();const header=new Uint8Array(bytes);if(bytes.byteLength>5000000||header[0]!==255||header[1]!==216)throw new Error('Valid JPEG evidence required');const digest=await crypto.subtle.digest('SHA-256',bytes);const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');result=await db.rpc('attendance_action',{phase:data.phase,gid:data.gym_id,sid:data.session_id??'00000000-0000-0000-0000-000000000000',lat:data.lat,lon:data.lon,accuracy:data.accuracy,path:data.path,hash});break;}
  }
  if(result.error)throw new Error(result.error.message);return {result:result.data};
 });
