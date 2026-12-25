@@ -16,6 +16,13 @@ describe("Ringo greeting", () => {
     render(<CoachGreeting name="Praneeth" ready hidden={false} onAsk={onAsk} />);
     expect(screen.getByText("Hi, Praneeth!")).toBeVisible();
     act(() => vi.advanceTimersByTime(4000));
+    act(() => vi.advanceTimersByTime(45));
+    expect(screen.getByText("Hi, Praneeth")).toBeVisible();
+    expect(screen.queryByText("Ask Ringo")).not.toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(540));
+    act(() => vi.advanceTimersByTime(300));
+    expect(screen.getByText("Ask")).toBeVisible();
+    act(() => vi.advanceTimersByTime(600));
     expect(screen.getByText("Ask Ringo")).toBeVisible();
     act(() => vi.advanceTimersByTime(60000));
     fireEvent.click(screen.getByRole("button", { name: "Ask Ringo" }));
@@ -33,6 +40,8 @@ describe("Ringo greeting", () => {
     rerender(<CoachGreeting name="Praneeth" ready hidden={false} onAsk={vi.fn()} />);
     expect(screen.getByText("Hi, Praneeth!")).toBeVisible();
     act(() => vi.advanceTimersByTime(4000));
+    act(() => vi.advanceTimersByTime(585));
+    act(() => vi.advanceTimersByTime(900));
     expect(screen.getByText("Ask Ringo")).toBeVisible();
   });
 

@@ -2123,6 +2123,7 @@
 }
 .coach-companion {
   position: fixed;
+  width: 200px;
   right: max(16px, env(safe-area-inset-right));
   bottom: calc(var(--tabbar-height) + 12px);
   z-index: 35;
@@ -2147,11 +2148,11 @@
 }
 .coach-greeting {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 10px);
+  left: 72px;
+  bottom: 52px;
   padding: 8px 12px;
   min-height: 44px;
-  border-radius: 16px 16px 4px 16px;
+  border-radius: 16px 16px 16px 4px;
   background: var(--card);
   color: var(--foreground);
   box-shadow: 0 2px 10px color-mix(in srgb, var(--foreground) 8%, transparent);
@@ -2159,8 +2160,17 @@
   font-weight: 800;
   line-height: 1.4;
   width: max-content;
-  max-width: min(240px, calc(100vw - 32px));
+  min-width: 96px;
+  max-width: 128px;
   overflow-wrap: anywhere;
+}
+.coach-typing-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: currentColor;
 }
 .coach-greeting[hidden] {
   display: none;
