@@ -18,8 +18,8 @@ export function CoachWidget() {
     >
       <PopoverTrigger asChild>
         <button type="button" className="coach-launcher" aria-label="Open fitness coach">
-          <CoachLogo size={36} />
-          <span>Coach</span>
+          <CoachLogo size={56} />
+          <span>Meet your coach</span>
         </button>
       </PopoverTrigger>
       {opened && (
