@@ -724,6 +724,7 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          dedupe_key: string | null
           id: string
           read: boolean
           title: string
@@ -733,6 +734,7 @@ export type Database = {
         Insert: {
           body: string
           created_at?: string
+          dedupe_key?: string | null
           id?: string
           read?: boolean
           title: string
@@ -741,6 +743,7 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          dedupe_key?: string | null
           id?: string
           read?: boolean
           title?: string
@@ -965,6 +968,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      athlete_progress: { Args: Record<PropertyKey, never>; Returns: Json }
       athlete_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       attendance_action: {
         Args: {
@@ -980,6 +984,7 @@ export type Database = {
         Returns: string
       }
       create_league: { Args: { payload: Json }; Returns: string }
+      edit_gym: { Args: { gid: string; payload: Json }; Returns: undefined }
       has_role: { Args: { r: string; uid: string }; Returns: boolean }
       haversine: {
         Args: { a: number; b: number; c: number; d: number }
@@ -1037,10 +1042,15 @@ export type Database = {
       my_league_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       publish_league: { Args: { lid: string }; Returns: undefined }
       record_league_visit: { Args: { sid: string }; Returns: undefined }
+      refresh_workout_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       review_attendance: {
         Args: { decision: string; explanation: string; sid: string }
         Returns: undefined
       }
+      set_league_review: { Args: { lid: string }; Returns: undefined }
       settle_league: {
         Args: { cancel?: boolean; lid: string }
         Returns: undefined

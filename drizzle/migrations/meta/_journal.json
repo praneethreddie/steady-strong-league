@@ -29,6 +29,13 @@
       "when": 1798189437335,
       "tag": "0003_athlete_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798190343604,
+      "tag": "0004_progress_reminders_and_gym_management",
+      "breakpoints": true
     }
   ]
 }
