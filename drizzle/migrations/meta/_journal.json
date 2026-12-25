@@ -43,6 +43,13 @@
       "when": 1798190453483,
       "tag": "0005_evidence_integrity_boundary",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798190646397,
+      "tag": "0006_scope_private_file_reads",
+      "breakpoints": true
     }
   ]
 }
