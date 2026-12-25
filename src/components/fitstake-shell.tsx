@@ -19,7 +19,8 @@ import {
 import { toast } from "sonner";
 import { z } from "zod";
 import { useFitStake } from "./fitstake-provider";
-import { Brand, FieldSelect } from "./fitstake-ui";
+import { Brand, BrandMark, FieldSelect } from "./fitstake-ui";
+import { CoachWidget } from "./fitstake-coach-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -123,7 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="Open account menu"
               onClick={() => setMenu(true)}
             >
-              {ws.user ? <span className="avatar">{initial}</span> : <Menu size={21} />}
+              <BrandMark />
             </button>
           )}
           {path === "/" ? (
@@ -218,6 +219,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <AuthDialog />
+      {!signInPage && path !== "/coach" && <CoachWidget />}
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent>
           <SheetHeader>

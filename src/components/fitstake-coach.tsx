@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
 import { Panel, FieldSelect } from "./fitstake-ui";
+import { SarvamPermission } from "./fitstake-sarvam-permission";
 import {
   Sheet,
   SheetContent,
@@ -115,14 +116,14 @@ function AboutCoach() {
   );
 }
 
-export function CoachPage() {
+export function CoachPage({ embedded = false }: { embedded?: boolean }) {
   const ws = useFitStake();
   const statusFn = useServerFn(getAiStatus);
   const status = useQuery({ queryKey: ["ai-status"], queryFn: () => statusFn() });
   const [text, setText] = useState("");
   const [picked, setLanguage] = useState<string | null>(null);
   const language = picked ?? ws.data?.profile.language ?? "en-IN";
-  const [consent, setConsent] = useState(false);
+  const consent = ws.sarvamConsent;
   const [about, setAbout] = useState(false);
   const [ideas, setIdeas] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -159,7 +160,7 @@ export function CoachPage() {
     const question = value.trim();
     if (!question || mutation.isPending || !ws.requireAccount()) return;
     if (!consent) {
-      toast.info("Please tick the Sarvam permission box first.");
+      toast.info("Choose Enable AI under Powered by Sarvam first.");
       return;
     }
     mutation.mutate(question);
@@ -257,7 +258,7 @@ export function CoachPage() {
     </div>
   );
   return (
-    <div className="coach-layout">
+    <div className={`coach-layout ${embedded ? "coach-embedded" : ""}`}>
       <Panel className="chat-panel">
         <div className="chat-header">
           <span className="coach-avatar">
@@ -397,21 +398,15 @@ export function CoachPage() {
               </PromptInputSubmit>
             </PromptInputFooter>
           </PromptInput>
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-            />
-            Allow my messages, recordings, meals and fitness progress to be sent to Sarvam. Photos
-            and detailed GPS are excluded.
-          </label>
+          <SarvamPermission />
           <p>Encouragement, not medical advice.</p>
         </div>
       </Panel>
-      <div className="coach-side">
-        <AboutCoach />
-      </div>
+      {!embedded && (
+        <div className="coach-side">
+          <AboutCoach />
+        </div>
+      )}
       <Sheet open={about} onOpenChange={setAbout}>
         <SheetContent>
           <SheetHeader>

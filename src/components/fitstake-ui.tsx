@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { Dumbbell } from "lucide-react";
+import gorillaLogo from "@/assets/gorilla-logo.asset.json";
 import {
   Select,
   SelectContent,
@@ -9,14 +10,7 @@ import {
 } from "@/components/ui/select";
 
 export function BrandMark() {
-  return (
-    <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="16" />
-      <rect x="7" y="17" width="4.4" height="8" rx="2.2" />
-      <rect x="13.8" y="12" width="4.4" height="13" rx="2.2" />
-      <rect x="20.6" y="7" width="4.4" height="18" rx="2.2" />
-    </svg>
-  );
+  return <img className="brand-mark" src={gorillaLogo.url} width={40} height={40} alt="" />;
 }
 
 export function Brand() {

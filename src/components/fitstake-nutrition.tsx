@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
+import { SarvamPermission } from "./fitstake-sarvam-permission";
 import {
   Panel,
   Pill,
@@ -85,7 +86,7 @@ export function NutritionPage() {
   const [goalOpen, setGoalOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiText, setAiText] = useState("");
-  const [consent, setConsent] = useState(false);
+  const consent = ws.sarvamConsent;
   const [extracting, setExtracting] = useState(false);
   const [extracted, setExtracted] = useState<{ food_id: string; servings: number; meal: string }[]>(
     [],
@@ -586,14 +587,7 @@ export function NutritionPage() {
             onChange={(e) => setAiText(e.target.value)}
             placeholder="I ate two eggs and a glass of milk"
           />
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-            />
-            Allow this meal description to be sent to Sarvam for extraction.
-          </label>
+          <SarvamPermission />
           <Button
             disabled={!consent || !aiText || extracting}
             onClick={async () => {

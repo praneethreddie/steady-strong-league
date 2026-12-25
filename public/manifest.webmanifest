@@ -1,1 +1,10 @@
-{"name":"FitStake","short_name":"FitStake","description":"Show up. Build stronger habits.","start_url":"/","display":"standalone","background_color":"#EEF1F4","theme_color":"#EEF1F4","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "name": "FitStake",
+  "short_name": "FitStake",
+  "description": "Show up. Build stronger habits.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EEF1F4",
+  "theme_color": "#EEF1F4",
+  "icons": [{ "src": "/favicon.png", "sizes": "64x64", "type": "image/png", "purpose": "any" }]
+}

@@ -1,4 +1,5 @@
 # FitStake
+
 - [x] Accounts, onboarding, navigation and visual system
 - [x] Secure persistent records, private evidence and role policies
 - [x] Dashboard, leagues, invitation codes and gyms
@@ -17,6 +18,10 @@
 - [x] Simulated trial credits: clear confirmation, saved balance and duplicate-safe requests verified
 
 ## Mobile redesign (draft)
+
+- [x] Bottom-right coach chat: checked at 320, 375, 390, 430, 768 and 1440 widths
+- [x] Replace Sarvam sharing checkboxes with Powered by Sarvam and explicit session permission
+- [x] Add the permitted gorilla logo and matching browser icon
 - [x] Light mobile-first redesign of every screen; checked at 320–430, 768 and 1440 widths
 - [x] Look matched to the linked Paperpillar Dribbble fitness shot, with own artwork, logo and icons
 - [ ] External: camera check-in pop-up on a real phone and gym (not exercised in the redesign checks)

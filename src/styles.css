@@ -207,9 +207,11 @@
     white-space: nowrap;
   }
   .brand-mark {
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
+    object-fit: contain;
+    border-radius: 12px;
   }
   .brand-mark rect:first-child {
     fill: var(--primary);
@@ -2096,6 +2098,106 @@
 .coach-answer table {
   width: 100%;
   font-size: 13px;
+}
+
+.sarvam-permission {
+  padding-top: 8px;
+}
+.sarvam-credit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.sarvam-credit strong {
+  flex: 1;
+}
+.sarvam-credit button {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--primary);
+  background: var(--secondary);
+  font-weight: 800;
+}
+.sarvam-permission > p {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  margin-top: 4px;
+}
+.coach-launcher {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 14px);
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border: 2px solid var(--card);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  font-weight: 800;
+}
+.coach-widget {
+  width: min(420px, calc(100vw - 32px));
+  padding: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--card);
+}
+.coach-widget[hidden] {
+  display: none;
+}
+.coach-widget-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 4px 10px 4px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.coach-widget-toolbar > span {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 800;
+}
+.coach-embedded {
+  display: block;
+}
+.coach-widget .chat-panel {
+  height: min(580px, calc(100dvh - var(--tabbar-height) - env(safe-area-inset-bottom) - 150px));
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.coach-widget .coach-only-mobile {
+  display: inline-flex;
+}
+@media (min-width: 1024px) {
+  .coach-launcher {
+    bottom: 24px;
+    right: 24px;
+  }
+  .coach-widget .chat-panel {
+    height: min(580px, calc(100dvh - 160px));
+  }
+}
+@media (max-width: 374px) {
+  .coach-launcher span {
+    display: none;
+  }
+  .coach-widget .chat-header {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .coach-widget .chat-language {
+    width: 92px;
+  }
 }
 
 @keyframes rise {

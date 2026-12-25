@@ -34,12 +34,18 @@ type Context = {
   setAuthOpen: (v: boolean) => void;
   requireAccount: () => boolean;
   refresh: () => Promise<void>;
+  sarvamConsent: boolean;
+  setSarvamConsent: (value: boolean) => void;
 };
 const WorkspaceContext = createContext<Context | null>(null);
 export function FitStakeProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [sarvamPermission, setSarvamPermission] = useState<{
+    owner: string;
+    allowed: boolean;
+  } | null>(null);
   const { data: publicData } = useSuspenseQuery(publicOptions);
   const client = useQueryClient();
   const get = useServerFn(getWorkspace);
@@ -93,6 +99,9 @@ export function FitStakeProvider({ children }: { children: ReactNode }) {
         run: (d) => mutation.mutateAsync(d),
         authOpen,
         setAuthOpen,
+        sarvamConsent:
+          sarvamPermission?.owner === (user?.id ?? "guest") && sarvamPermission.allowed,
+        setSarvamConsent: (allowed) => setSarvamPermission({ owner: user?.id ?? "guest", allowed }),
         requireAccount: () => {
           if (!user) {
             setAuthOpen(true);
