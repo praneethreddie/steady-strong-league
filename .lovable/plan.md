@@ -55,7 +55,7 @@ Use charcoal surfaces, lime-green accents, white typography, restrained borders,
 - Equal distribution refunds qualifying deposits and splits forfeitures among eligible finishers. Store currency as integer paise and distribute rounding remainders deterministically.
 - Validate the brief's example: ten ₹500 deposits, eight eligible participants, ₹1,000 pool and ₹125 reward per eligible participant.
 - Refund cancelled leagues; when everyone qualifies, refund deposits with zero forfeiture rewards.
-- Decision pending: what happens to forfeited deposits when nobody qualifies. Implement the user's selected rule before settlement is finalized.
+- If nobody completes the league, award the simulated forfeited pool to the participant with the highest schedule-aware consistency. If multiple participants tie for highest consistency, split the pool equally among those leaders. If everyone has zero consistency, everyone ties and shares the pool. Keep this fallback distinct from normal completion-based deposit refunds.
 
 ### 7. Nutrition
 - Build daily macro totals, optional goals, meals, food search, serving conversion, manual entry, editing/deletion and weekly history.
@@ -79,6 +79,7 @@ Use charcoal surfaces, lime-green accents, white typography, restrained borders,
 
 ### 10. Verification, mobile polish and documentation
 - Keep tests for membership/capacity eligibility, active-session uniqueness, Haversine distance, poor accuracy, minimum duration, entry-only rejection, duplicate counting, schedule/rest-day streaks, tied ranks and wallet/settlement edge cases.
+- Test zero-completer settlement: a unique consistency leader receives the pool, tied leaders split it equally, and an all-zero tie shares it among all participants. Compare exact completion ratios before display rounding.
 - Test authorization boundaries and nutrition serving arithmetic, and exercise core workflows in the running app: signup/onboarding, create/join, dual check-in/out, reload recovery, meal edit/delete, appeals and simulated settlement.
 - Check mobile and desktop layouts, keyboard operation and denied camera/microphone/location scenarios. Real device camera/GPS quality requires device testing and must not be claimed from automated browser checks alone.
 - Add manifest and icons for home-screen support; no offline caching or service worker because offline operation was not requested. Attendance verification and wallet changes require connectivity.
@@ -100,7 +101,7 @@ Use charcoal surfaces, lime-green accents, white typography, restrained borders,
 - Translation reference: https://docs.sarvam.ai/api-reference/text/translate-text
 
 ## Boundaries and pending inputs
-- User decision on zero-qualifier settlement.
+- Zero-completer settlement is resolved: highest consistency wins, with equal splits among tied leaders.
 - SARVAM_API_KEY after initial implementation, followed by live provider verification.
 - Trusted identification of initial gym owners/admins before privileged real-account testing.
 - Real-world gym approval, physical camera/GPS checks and nutrition source verification must be distinguished from demonstration data.
