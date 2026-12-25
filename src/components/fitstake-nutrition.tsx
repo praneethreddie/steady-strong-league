@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
-import { SarvamPermission } from "./fitstake-sarvam-permission";
+import { SarvamPermission, useSarvamPermission } from "./fitstake-sarvam-permission";
 import {
   Panel,
   Pill,
@@ -86,7 +86,7 @@ export function NutritionPage() {
   const [goalOpen, setGoalOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiText, setAiText] = useState("");
-  const consent = ws.sarvamConsent;
+  const { requestPermission, permissionDialog } = useSarvamPermission();
   const [extracting, setExtracting] = useState(false);
   const [extracted, setExtracted] = useState<{ food_id: string; servings: number; meal: string }[]>(
     [],
@@ -589,12 +589,17 @@ export function NutritionPage() {
           />
           <SarvamPermission />
           <Button
-            disabled={!consent || !aiText || extracting}
+            disabled={!aiText.trim() || extracting}
             onClick={async () => {
+              if (!(await requestPermission())) return;
               setExtracting(true);
               try {
                 const r = await extract({
-                  data: { text: aiText, language: ws.data?.profile.language ?? "en-IN", consent },
+                  data: {
+                    text: aiText,
+                    language: ws.data?.profile.language ?? "en-IN",
+                    consent: true,
+                  },
                 });
                 if (r.setupRequired)
                   toast.info(
@@ -674,6 +679,7 @@ export function NutritionPage() {
           )}
         </DialogContent>
       </Dialog>
+      {permissionDialog}
     </div>
   );
 }

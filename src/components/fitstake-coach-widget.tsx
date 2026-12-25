@@ -30,7 +30,7 @@ export function CoachWidget() {
             aria-label="Dismiss coach greeting"
             onClick={() => setGreeting(false)}
           >
-            Meet your coach!
+            Ask Ringo!
           </button>
         )}
         <PopoverTrigger asChild>
@@ -61,7 +61,7 @@ export function CoachWidget() {
           }}
         >
           <div className="coach-widget-toolbar">
-            <span>FitStake coach</span>
+            <span>Ringo · Fitness companion</span>
             <Link to="/coach" className="icon-button" aria-label="Open full coach page">
               <Maximize2 size={18} />
             </Link>

@@ -19,6 +19,8 @@
 
 ## Mobile redesign (draft)
 
+- [x] Ringo naming, Ask Ringo bubble, four navigation tabs and attribution-only Sarvam display; first-use privacy confirmation checked
+
 - [x] Bottom-right coach chat: checked at 320, 375, 390, 430, 768 and 1440 widths
 - [x] Replace Sarvam sharing checkboxes with Powered by Sarvam and explicit session permission
 - [x] Add the permitted gorilla logo and matching browser icon

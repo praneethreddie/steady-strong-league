@@ -14,7 +14,7 @@ import {
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
 import { Panel, FieldSelect, CoachLogo } from "./fitstake-ui";
-import { SarvamPermission } from "./fitstake-sarvam-permission";
+import { SarvamPermission, useSarvamPermission } from "./fitstake-sarvam-permission";
 import {
   Sheet,
   SheetContent,
@@ -54,7 +54,7 @@ function CoachName() {
       <span className="coach-avatar small">
         <CoachLogo size={26} />
       </span>
-      FitStake coach
+      Ringo
     </div>
   );
 }
@@ -108,7 +108,7 @@ function AboutCoach() {
         <ShieldCheck size={22} />
         <h2 className="mt-2 text-base font-extrabold">Honest answers</h2>
         <p className="muted small">
-          Your coach quotes only what you have logged. If it doesn’t know, it says so.
+          Ringo quotes only what you have logged. If it doesn’t know, it says so.
         </p>
       </Panel>
     </>
@@ -122,7 +122,7 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
   const [text, setText] = useState("");
   const [picked, setLanguage] = useState<string | null>(null);
   const language = picked ?? ws.data?.profile.language ?? "en-IN";
-  const consent = ws.sarvamConsent;
+  const { requestPermission, permissionDialog } = useSarvamPermission();
   const [about, setAbout] = useState(false);
   const [ideas, setIdeas] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -155,20 +155,14 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
     },
     [],
   );
-  const submit = (value: string) => {
+  const submit = async (value: string) => {
     const question = value.trim();
     if (!question || mutation.isPending || !ws.requireAccount()) return;
-    if (!consent) {
-      toast.info("Choose Enable AI under Powered by Sarvam first.");
-      return;
-    }
+    if (!(await requestPermission())) return;
     mutation.mutate(question);
   };
   const listen = async (content: string) => {
-    if (!consent) {
-      toast.info("Allow Sarvam access first");
-      return;
-    }
+    if (!(await requestPermission())) return;
     try {
       const r = await speak({
         data: { text: content.slice(0, 2000), language: language as "en-IN", consent: true },
@@ -185,14 +179,11 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
       toast.info("Voice transcription is waiting for Sarvam setup.");
       return;
     }
-    if (!consent) {
-      toast.info("Please allow sending your recording to Sarvam first.");
-      return;
-    }
     if (recording) {
       recorder.current?.stop();
       return;
     }
+    if (!(await requestPermission())) return;
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.current = s;
@@ -264,13 +255,13 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
             <CoachLogo size={40} />
           </span>
           <div className="chat-title">
-            <h1>Your coach</h1>
+            <h1>Ringo</h1>
             <p>
               {status.data
                 ? status.data.configured
                   ? "Sarvam connected"
                   : "Sarvam setup pending"
-                : "Your FitStake coach"}
+                : "Your fitness companion"}
             </p>
           </div>
           <div className="chat-language">
@@ -348,7 +339,7 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
         ) : (
           <div className="coach-welcome">
             <h2>Small questions. Stronger habits.</h2>
-            <p>Your coach reads your own records. Try one of these.</p>
+            <p>Ringo reads your own records. Try one of these.</p>
             {status.data && !status.data.configured && (
               <div className="notice">
                 Sarvam is not connected yet. No generated answers or recordings are sent.
@@ -373,10 +364,10 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
           </>
         )}
         <div className="chat-composer">
-          <PromptInput onSubmit={(message) => submit(message.text)}>
+          <PromptInput onSubmit={(message) => void submit(message.text)}>
             <PromptInputTextarea
               aria-label="Message your coach"
-              placeholder="Ask your coach…"
+              placeholder="Ask Ringo…"
               value={text}
               maxLength={2000}
               onChange={(e) => setText(e.target.value)}
@@ -409,7 +400,7 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
       <Sheet open={about} onOpenChange={setAbout}>
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>About your coach</SheetTitle>
+            <SheetTitle>About Ringo</SheetTitle>
             <SheetDescription>Your numbers, languages and how answers work.</SheetDescription>
           </SheetHeader>
           <div className="sheet-stack mt-4">
@@ -417,6 +408,7 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
           </div>
         </SheetContent>
       </Sheet>
+      {permissionDialog}
     </div>
   );
 }

@@ -18,7 +18,7 @@ import {
 import { toast } from "sonner";
 import { z } from "zod";
 import { useFitStake } from "./fitstake-provider";
-import { Brand, CoachLogo, FieldSelect } from "./fitstake-ui";
+import { Brand, FieldSelect } from "./fitstake-ui";
 import { CoachWidget } from "./fitstake-coach-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,7 +45,6 @@ const tabs = [
   { to: "/leagues" as const, label: "Leagues", icon: Trophy },
   { to: "/attendance" as const, label: "Check-in", icon: ScanLine },
   { to: "/nutrition" as const, label: "Nutrition", icon: Utensils },
-  { to: "/coach" as const, label: "Coach", icon: CoachLogo },
 ];
 
 const accountLinks = [
@@ -62,6 +61,7 @@ const subPages: Record<string, string> = {
   "/admin": "Manage gym",
   "/auth": "Account",
   "/reset-password": "Reset password",
+  "/coach": "Ringo",
 };
 
 export function AppShell({ children }: { children: ReactNode }) {

@@ -351,7 +351,7 @@ export function HomePage() {
 
           <Link to="/coach" className="panel art-card">
             <span>
-              <span className="text-[19px] font-semibold">Ask your coach</span>
+              <span className="text-[19px] font-semibold">Ask Ringo</span>
               <span className="muted small">English, తెలుగు, हिन्दी and 3 more</span>
             </span>
             <span>
