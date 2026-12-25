@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Dumbbell, Maximize2, X } from "lucide-react";
+import { Maximize2, X } from "lucide-react";
+import { CoachLogo } from "./fitstake-ui";
 import { CoachPage } from "./fitstake-coach";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
@@ -17,7 +18,7 @@ export function CoachWidget() {
     >
       <PopoverTrigger asChild>
         <button type="button" className="coach-launcher" aria-label="Open fitness coach">
-          <Dumbbell size={24} />
+          <CoachLogo size={36} />
           <span>Coach</span>
         </button>
       </PopoverTrigger>

@@ -6,7 +6,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Dumbbell,
   House,
   Menu,
   ScanLine,
@@ -19,7 +18,7 @@ import {
 import { toast } from "sonner";
 import { z } from "zod";
 import { useFitStake } from "./fitstake-provider";
-import { Brand, BrandMark, FieldSelect } from "./fitstake-ui";
+import { Brand, CoachLogo, FieldSelect } from "./fitstake-ui";
 import { CoachWidget } from "./fitstake-coach-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,7 +45,7 @@ const tabs = [
   { to: "/leagues" as const, label: "Leagues", icon: Trophy },
   { to: "/attendance" as const, label: "Check-in", icon: ScanLine },
   { to: "/nutrition" as const, label: "Nutrition", icon: Utensils },
-  { to: "/coach" as const, label: "Coach", icon: Dumbbell },
+  { to: "/coach" as const, label: "Coach", icon: CoachLogo },
 ];
 
 const accountLinks = [
@@ -124,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="Open account menu"
               onClick={() => setMenu(true)}
             >
-              <BrandMark />
+              {ws.user ? <span className="avatar">{initial}</span> : <Menu size={21} />}
             </button>
           )}
           {path === "/" ? (

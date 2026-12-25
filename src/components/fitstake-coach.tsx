@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowUp,
   ChartNoAxesColumn,
-  Dumbbell,
   Globe,
   Lightbulb,
   Mic,
@@ -14,7 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
-import { Panel, FieldSelect } from "./fitstake-ui";
+import { Panel, FieldSelect, CoachLogo } from "./fitstake-ui";
 import { SarvamPermission } from "./fitstake-sarvam-permission";
 import {
   Sheet,
@@ -53,7 +52,7 @@ function CoachName() {
   return (
     <div className="chat-from">
       <span className="coach-avatar small">
-        <Dumbbell size={15} />
+        <CoachLogo size={26} />
       </span>
       FitStake coach
     </div>
@@ -262,7 +261,7 @@ export function CoachPage({ embedded = false }: { embedded?: boolean }) {
       <Panel className="chat-panel">
         <div className="chat-header">
           <span className="coach-avatar">
-            <Dumbbell size={21} />
+            <CoachLogo size={40} />
           </span>
           <div className="chat-title">
             <h1>Your coach</h1>

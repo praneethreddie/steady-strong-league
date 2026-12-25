@@ -13,6 +13,18 @@ export function BrandMark() {
   return <img className="brand-mark" src={gorillaLogo.url} width={40} height={40} alt="" />;
 }
 
+export function CoachLogo({ size = 32 }: { size?: number }) {
+  return (
+    <img
+      src={gorillaLogo.url}
+      width={size}
+      height={size}
+      style={{ width: size, height: size, objectFit: "contain", borderRadius: 8, flexShrink: 0 }}
+      alt=""
+    />
+  );
+}
+
 export function Brand() {
   return (
     <span className="brand">
