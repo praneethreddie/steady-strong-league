@@ -1050,6 +1050,20 @@ export type Database = {
         Args: { decision: string; explanation: string; sid: string }
         Returns: undefined
       }
+      server_attendance_action: {
+        Args: {
+          accuracy: number
+          actor: string
+          gid: string
+          hash: string
+          lat: number
+          lon: number
+          path: string
+          phase: string
+          sid: string
+        }
+        Returns: string
+      }
       set_league_review: { Args: { lid: string }; Returns: undefined }
       settle_league: {
         Args: { cancel?: boolean; lid: string }

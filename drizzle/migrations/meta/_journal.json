@@ -36,6 +36,13 @@
       "when": 1798190343604,
       "tag": "0004_progress_reminders_and_gym_management",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798190453483,
+      "tag": "0005_evidence_integrity_boundary",
+      "breakpoints": true
     }
   ]
 }

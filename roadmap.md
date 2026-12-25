@@ -1,11 +1,13 @@
 # FitStake
-- [ ] Accounts, onboarding, navigation and visual system
-- [ ] Secure persistent records, private evidence and role policies
-- [ ] Dashboard, leagues, invitations and gyms
-- [ ] Dual attendance capture, review and appeals
-- [ ] Simulated wallet, consistency and settlement
-- [ ] Nutrition logging and optional goals
-- [ ] Coach conversations and secure Sarvam adapters
-- [ ] Owner tools, notifications and preferences
-- [ ] Tests, device layouts, home-screen support and README
-- [ ] Pending external input: Sarvam key, initial privileged account, physical device checks
+- [x] Accounts, onboarding, navigation and visual system
+- [x] Secure persistent records, private evidence and role policies
+- [x] Dashboard, leagues, invitation codes and gyms
+- [x] Dual attendance capture, server validation and appeals; physical success test waits on verified gym/device
+- [x] Simulated wallet, consistency and one-time settlement
+- [x] Nutrition logging and optional goals
+- [x] Coach conversations and secure Sarvam adapters; live calls wait on API key
+- [x] Owner tools, notifications and preferences; privileged testing waits on approved account
+- [x] Tests, device layouts, home-screen metadata and README
+- [ ] External: Sarvam key and live text/voice checks
+- [ ] External: owner-selected first administrator/gym owner (user chose to decide later)
+- [ ] External: real gym approval, physical camera/GPS and email-inbox verification

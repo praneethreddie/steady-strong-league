@@ -78,7 +78,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  loader: ({context}) => context.queryClient.ensureQueryData(publicOptions),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicOptions),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -87,10 +87,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "FitStake — Show up. Level up." },
-      { name: "description", content: "Fitness accountability, verified attendance and simulated rewards. Your consistency starts here." },
+      {
+        name: "description",
+        content:
+          "Fitness accountability, verified attendance and simulated rewards. Your consistency starts here.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "FitStake — Show up. Level up." },
-      { property: "og:description", content: "Fitness accountability, verified attendance and simulated rewards. Your consistency starts here." },
+      {
+        property: "og:description",
+        content:
+          "Fitness accountability, verified attendance and simulated rewards. Your consistency starts here.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -102,7 +110,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@500;600;650;700;750;800&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@500;600;650;700;750;800&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -131,7 +142,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <FitStakeProvider><AppShell><Outlet /></AppShell><Toaster /></FitStakeProvider> breaks all child routes. */}
-      <FitStakeProvider><AppShell><Outlet /></AppShell><Toaster /></FitStakeProvider>
+      <FitStakeProvider>
+        <AppShell>
+          <Outlet />
+        </AppShell>
+        <Toaster />
+      </FitStakeProvider>
     </QueryClientProvider>
   );
 }
