@@ -30,7 +30,7 @@ export function CoachWidget() {
             aria-label="Dismiss coach greeting"
             onClick={() => setGreeting(false)}
           >
-            Ask Ringo!
+            Meet your coach!
           </button>
         )}
         <PopoverTrigger asChild>
