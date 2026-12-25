@@ -50,6 +50,13 @@
       "when": 1798190646397,
       "tag": "0006_scope_private_file_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798191064615,
+      "tag": "0007_simulated_trial_credits",
+      "breakpoints": true
     }
   ]
 }

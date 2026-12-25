@@ -968,6 +968,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_trial_credits: {
+        Args: { amount: number; request_id: string }
+        Returns: undefined
+      }
       athlete_progress: { Args: Record<PropertyKey, never>; Returns: Json }
       athlete_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       attendance_action: {

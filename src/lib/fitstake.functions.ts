@@ -147,6 +147,11 @@ const profileSchema = z.object({
   notification_enabled: z.boolean(),
 });
 const mutationSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("trialCredits"),
+    amount: z.union([z.literal(50000), z.literal(100000), z.literal(250000)]),
+    request_id: z.string().uuid(),
+  }),
   z.object({ action: z.literal("avatar"), path: z.string().min(1).max(300) }),
   z.object({ action: z.literal("profile"), value: profileSchema }),
   z.object({ action: z.literal("createLeague"), value: leagueSchema }),
@@ -227,6 +232,9 @@ export const mutateWorkspace = createServerFn({ method: "POST" })
     const uid = context.userId;
     let result;
     switch (data.action) {
+      case "trialCredits":
+        result = await db.rpc("add_trial_credits", { amount: data.amount, request_id: data.request_id });
+        break;
       case "avatar":
         if (!data.path.startsWith(uid + "/")) throw new Error("Invalid private avatar path");
         result = await db.from("profiles").update({ avatar_path: data.path }).eq("id", uid);

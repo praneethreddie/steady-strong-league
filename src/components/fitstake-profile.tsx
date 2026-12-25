@@ -18,6 +18,7 @@ import { Panel, SectionTitle, FieldSelect, Pill, Empty } from "./fitstake-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { languages, rupees } from "@/lib/fitness";
 export function ProfilePage() {
@@ -359,6 +360,9 @@ export function ProfilePage() {
 }
 export function WalletPage() {
   const ws = useFitStake();
+  const [creditsOpen, setCreditsOpen] = useState(false);
+  const [creditAmount, setCreditAmount] = useState(50000);
+  const [creditRequest, setCreditRequest] = useState("");
   const stats = (ws.data?.stats ?? {}) as Record<string, number>;
   return (
     <>
@@ -370,6 +374,33 @@ export function WalletPage() {
         </div>
         <Pill>100% SIMULATED</Pill>
       </div>
+      <Button className="mb-5" onClick={() => {
+        if (!ws.requireAccount()) return;
+        setCreditRequest(crypto.randomUUID());
+        setCreditsOpen(true);
+      }}>
+        Add credits <Wallet size={16} />
+      </Button>
+      <Dialog open={creditsOpen} onOpenChange={(open) => { if (!ws.pending) setCreditsOpen(open); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add simulated trial credits</DialogTitle>
+            <DialogDescription>Use these credits for challenge commitments. No real money is charged, no payment details are needed, and credits cannot be withdrawn.</DialogDescription>
+          </DialogHeader>
+          <FieldSelect label="Simulated credit amount" value={String(creditAmount)} onChange={(value) => setCreditAmount(Number(value))}
+            items={[50000, 100000, 250000].map((amount) => ({ value: String(amount), label: rupees(amount) + " · simulated" }))} />
+          <p className="notice">Trial only · this is not a real payment.</p>
+          <Button disabled={ws.pending || !ws.data} onClick={async () => {
+            try {
+              await ws.run({ action: "trialCredits", amount: creditAmount as 50000 | 100000 | 250000, request_id: creditRequest });
+              setCreditsOpen(false);
+              toast.success(rupees(creditAmount) + " simulated trial credits added. No real money charged.");
+            } catch { /* The workspace displays the error; keep the request ID for a safe retry. */ }
+          }}>
+            {ws.pending ? "Adding simulated credits…" : "Add " + rupees(creditAmount) + " · simulated trial money"}
+          </Button>
+        </DialogContent>
+      </Dialog>
       <div className="wallet-stats">
         {[
           { label: "Available demo balance", key: "balance", icon: Wallet },

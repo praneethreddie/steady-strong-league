@@ -9,5 +9,7 @@
 - [x] Owner tools, notifications and preferences; privileged testing waits on approved account
 - [x] Tests, device layouts, home-screen metadata and README
 - [ ] External: Sarvam key and live text/voice checks
-- [ ] External: owner-selected first administrator/gym owner (user chose to decide later)
+- [ ] External: first administrator praneethreddyvallem@gmail.com waits on account registration
 - [ ] External: real gym approval, physical camera/GPS and email-inbox verification
+
+- [x] Simulated trial credits: clear confirmation, saved balance and duplicate-safe requests verified
