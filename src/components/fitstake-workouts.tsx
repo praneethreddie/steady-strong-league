@@ -10,7 +10,7 @@ import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
 import { Panel, PageHeading, Sticker } from "./fitstake-ui";
-import { stickers } from "@/lib/stickers";
+import { stickers, tutorialStickers } from "@/lib/stickers";
 import {
   getWorkoutPlan,
   saveWorkoutExercise,
@@ -27,13 +27,6 @@ const blank = () => ({
   notes: "",
 });
 type Draft = ReturnType<typeof blank> & { id?: string };
-const tutorialSticker = (name: string) => {
-  if (/push-up/i.test(name)) return stickers.pushup;
-  if (/squat/i.test(name)) return stickers.squat;
-  if (/lunge/i.test(name)) return stickers.lunge;
-  if (/bicep curl|hammer curl|concentration curl/i.test(name)) return stickers.curl;
-  return stickers.sideStretch;
-};
 export function WorkoutPlanPage() {
   const ws = useFitStake();
   const client = useQueryClient();
@@ -226,7 +219,10 @@ export function WorkoutPlanPage() {
           {(showAllTutorials ? exerciseIdeas : exerciseIdeas.slice(0, 6)).map((idea) => (
             <Panel key={idea.name} className="flex flex-col p-4">
               <div className="flex items-start gap-3">
-                <Sticker src={tutorialSticker(idea.name)} className="size-12 object-contain" />
+                <Sticker
+                  src={tutorialStickers[idea.name] ?? stickers.curl}
+                  className="size-12 object-contain"
+                />
                 <div className="min-w-0">
                   <h3 className="break-words font-semibold">{idea.name}</h3>
                   <p className="mt-1 text-xs text-muted-foreground">{idea.equipment}</p>
@@ -264,6 +260,26 @@ export function WorkoutPlanPage() {
         >
           {showAllTutorials ? "Show fewer tutorials" : `View all ${exerciseIdeas.length} tutorials`}
         </Button>
+        <p className="mt-3 text-center text-[11px] text-muted-foreground">
+          Equipment illustrations by{" "}
+          <a
+            href="https://www.flaticon.com/authors/edtim"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2"
+          >
+            edt.im
+          </a>{" "}
+          —{" "}
+          <a
+            href="https://www.flaticon.com/packs/workout-10"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2"
+          >
+            Flaticon
+          </a>
+        </p>
       </section>
       <p className="text-sm text-muted-foreground">
         Stop if you feel pain or become unwell. If you have an injury, health condition or
