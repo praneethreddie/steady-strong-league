@@ -1,5 +1,9 @@
 # FitStake
 
+## Visual refinement
+
+- [x] Reduce blue dominance with warm neutral surfaces, charcoal actions, sage navigation, softer peach/lilac cards and clearer secondary buttons; main screens checked at 320/390/676/1280px and 75 tests passed
+
 ## Live AI Training (plan: .lovable/plan/live-ai-training-for-fitstake-2026-12-26.md)
 
 - [x] Stage 1: camera counting for squat, push-up, lunge and bicep curl; checked with recorded push-up (6/6), squat (4/4) and curl (2/2) video; lunge only checked with synthetic poses
