@@ -1,5 +1,9 @@
 # FitStake
 
+## Ringo workout planner
+
+- [x] Text and voice Ringo use the current plan, today’s checks and recent completion records; planner suggestions, live plan review/draft/refusal and phone layouts checked; 81 tests passed
+
 ## Visual refinement
 
 - [x] Reduce blue dominance with warm neutral surfaces, charcoal actions, sage navigation, softer peach/lilac cards and clearer secondary buttons; main screens checked at 320/390/676/1280px and 75 tests passed

@@ -113,12 +113,15 @@ The coach receives the signed-in member's relevant records after consent, includ
 - Profile preferences and optional nutrition targets.
 - Joined league dates, days left, and schedule-aware workouts done/remaining.
 - Logged meals from the last seven days and today's nutrition totals.
+- Saved personal exercises, schedules, sets/reps targets, validated tutorial links, today's checklist marks, and the last seven days of checks for exercises still in the plan.
 - Recent attendance status and session duration.
 - Simulated wallet summaries and recent conversation messages.
 
 Answers render through AI Elements and `MessageResponse`, so Markdown is displayed as formatted text rather than raw symbols. The coach uses a dumbbell identity and is instructed not to invent missing records, diagnose conditions, prescribe extreme diets, or recommend exercising through injury. No joined league should be described as “0 days left”; the coach should explain that no league is joined.
 
 **Language choices:** English, Telugu, Hindi, Tamil, Kannada, and Malayalam. Most ordinary forms remain in English; this is not full automatic translation of the interface.
+
+Ringo can review the current workout plan, explain what is scheduled or marked complete, suggest adjustments and share links from the free tutorial catalogue. Suggestions do not automatically save a plan or mark exercises complete: apply them in **Workouts**. Checklist marks are self-reported, never verified league attendance or measured reps. Unchecked exercises do not prove inactivity, and unscheduled days may be rest days. Camera training has no saved session history available to Ringo yet. Text and voice use the same fresh, owner-scoped planner context after consent.
 
 ### Sarvam status
 

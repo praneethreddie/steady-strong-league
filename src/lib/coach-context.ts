@@ -42,6 +42,58 @@ export type CoachSession = {
 };
 type Macros = { protein: number; carbs: number; fat: number; calories: number };
 
+export type CoachExercise = {
+  id: string;
+  name: string;
+  sets: number;
+  reps: string;
+  days: number[];
+  notes: string;
+  tutorial_url: string;
+};
+export type CoachCompletion = { exercise_id: string; workout_date: string };
+
+export function buildWorkoutContext(
+  today: string,
+  exercises: CoachExercise[],
+  completions: CoachCompletion[],
+) {
+  const weekday = new Date(today + "T00:00:00Z").getUTCDay();
+  const from = addDays(today, -6);
+  const known = new Map(exercises.map((e) => [e.id, e]));
+  const recent = completions.filter(
+    (c) => known.has(c.exercise_id) && c.workout_date >= from && c.workout_date <= today,
+  );
+  const checked = new Set(recent.filter((c) => c.workout_date === today).map((c) => c.exercise_id));
+  const scheduled = exercises.filter((e) => e.days.includes(weekday));
+  return {
+    status: exercises.length ? "saved_plan" : "no_saved_plan",
+    date: today,
+    day_number_sunday_zero: weekday,
+    scheduled_today: scheduled.length,
+    completed_scheduled_today: scheduled.filter((e) => checked.has(e.id)).length,
+    remaining_scheduled_today: scheduled.filter((e) => !checked.has(e.id)).length,
+    no_exercises_scheduled_today: scheduled.length === 0,
+    exercises: exercises.map(({ id, days, ...e }) => ({
+      ...e,
+      scheduled_days: days,
+      scheduled_today: days.includes(weekday),
+      checked_complete_today: checked.has(id),
+    })),
+    completion_log_last_7_days: [...new Set(recent.map((c) => c.workout_date))]
+      .sort()
+      .reverse()
+      .map((date) => ({
+        date,
+        exercises: [
+          ...new Set(recent.filter((c) => c.workout_date === date).map((c) => c.exercise_id)),
+        ].map((id) => known.get(id)!.name),
+      })),
+    meaning:
+      "Self-reported checklist marks, not measured reps, verified attendance or league points. Missing marks do not prove inactivity. History covers exercises still in the current plan; sets/reps are current targets, not historical measurements.",
+  };
+}
+
 export function leagueTiming(today: string, league: { start_date: string; end_date: string }) {
   const total_days = daysBetween(league.start_date, league.end_date) + 1;
   if (today < league.start_date)
@@ -105,6 +157,7 @@ export function buildCoachContext(records: {
   leagues: CoachLeague[];
   meals: CoachMeal[];
   sessions: CoachSession[];
+  workoutPlan?: { exercises: CoachExercise[]; completions: CoachCompletion[] };
 }) {
   const { today, goals } = records;
   const from = addDays(today, -6);
@@ -116,6 +169,9 @@ export function buildCoachContext(records: {
     yesterday: addDays(today, -1),
     tomorrow: addDays(today, 1),
     profile: records.profile,
+    personal_workout_plan: records.workoutPlan
+      ? buildWorkoutContext(today, records.workoutPlan.exercises, records.workoutPlan.completions)
+      : { status: "unavailable" },
     simulated_wallet_rupees: {
       available: records.wallet.balance_paise / 100,
       locked_in_leagues: records.wallet.locked_paise / 100,

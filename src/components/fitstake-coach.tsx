@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowUp,
   AudioLines,
@@ -46,11 +47,13 @@ import { leagueTiming } from "@/lib/coach-context";
 import { correctCoachCalendar } from "@/lib/coach-reply-safety";
 
 const questions = [
+  "What exercises are in my plan today, and which are marked complete?",
+  "Help me adjust my workout plan for my goals and equipment.",
+  "Show me a free tutorial for an exercise in my plan.",
   "How many days are left in my league?",
   "How many workouts are left this week?",
   "What did I eat today and yesterday?",
   "How much protein do I still need today?",
-  "What are affordable protein-rich foods?",
 ];
 
 function CoachName() {
@@ -104,6 +107,20 @@ function AboutCoach() {
   return (
     <>
       <Glance />
+      <Panel>
+        <h2 className="text-base font-extrabold">Your workout planning companion</h2>
+        <p className="muted small mt-2">
+          Review your saved exercises, today’s checks and recent completion logs. Ask for plan
+          ideas, technique tips or free tutorials. Apply changes in Workouts; chat never marks
+          exercises complete.
+        </p>
+        <Link
+          to="/workouts"
+          className="mt-3 inline-block text-sm font-semibold underline underline-offset-4"
+        >
+          Open workout plan
+        </Link>
+      </Panel>
       <Panel>
         <Globe size={22} />
         <h2 className="mt-2 text-base font-extrabold">A little closer to home</h2>
@@ -377,7 +394,10 @@ export function CoachPage({
             ) : (
               <div className="coach-welcome">
                 <h2>Small questions. Stronger habits.</h2>
-                <p>Ringo reads your own records. Try one of these.</p>
+                <p>
+                  Ringo reads your workout plan, completion checks and fitness records. Try one of
+                  these.
+                </p>
                 {status.data && !status.data.configured && (
                   <div className="notice">
                     Sarvam is not connected yet. No generated answers or recordings are sent.

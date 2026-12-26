@@ -47,8 +47,9 @@ export function useSarvamPermission() {
             <DialogTitle>Before your first AI request</DialogTitle>
             <DialogDescription>
               Ringo and meal extraction use Sarvam. Your messages, voice recordings, meal
-              descriptions and fitness progress can be sent to Sarvam. Photos and detailed GPS are
-              excluded. Nothing is sent until you continue.
+              descriptions and fitness progress, including your workout plan and completion checks,
+              can be sent to Sarvam. Photos and detailed GPS are excluded. Nothing is sent until you
+              continue.
             </DialogDescription>
           </DialogHeader>
           <Button onClick={() => finish(true)}>Continue with Sarvam</Button>
