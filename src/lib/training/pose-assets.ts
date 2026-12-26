@@ -1,8 +1,13 @@
 // Everything the tracker downloads is served by FitStake itself, never a third party.
+import loaderUrl from "@mediapipe/tasks-vision/vision_wasm_module_internal.js?url";
+import engine from "@/assets/pose-engine.asset.json";
 import model from "@/assets/pose-landmarker-lite.asset.json";
 
 export const modelAsset = { url: model.url, size: model.size };
-export const WASM_SIZE = 11_153_641;
+export const LOADER_URL = loaderUrl;
+// The pinned package's engine binary, loaded by URL: importing it would put it in the server bundle.
+export const WASM_URL = engine.url;
+export const WASM_SIZE = engine.size;
 
 /** Downloads a file while reporting the bytes received so far. */
 export async function download(url: string, onBytes: (received: number) => void) {

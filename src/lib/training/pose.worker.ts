@@ -1,5 +1,4 @@
-import loaderUrl from "@mediapipe/tasks-vision/vision_wasm_module_internal.js?url";
-import wasmUrl from "@mediapipe/tasks-vision/vision_wasm_module_internal.wasm?url";
+import { LOADER_URL, WASM_URL } from "./pose-assets";
 import { createDetector, type Delegate } from "./pose-detector";
 
 export type ToWorker =
@@ -19,8 +18,8 @@ self.onmessage = async (event: MessageEvent<ToWorker>) => {
   try {
     if (message.type === "init") {
       detector = await createDetector({
-        loaderUrl,
-        wasmUrl,
+        loaderUrl: LOADER_URL,
+        wasmUrl: WASM_URL,
         delegate: message.delegate,
         canvas: new OffscreenCanvas(1, 1),
         onProgress: (value) => send({ type: "progress", value }),

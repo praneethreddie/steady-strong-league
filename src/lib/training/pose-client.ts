@@ -69,14 +69,17 @@ function inWorker(delegate: Delegate, onProgress: (value: number) => void) {
 }
 
 async function onPage(onProgress: (value: number) => void): Promise<PoseTracker> {
-  const [{ createDetector }, loader, wasm] = await Promise.all([
+  const [{ createDetector }, { LOADER_URL, WASM_URL }] = await Promise.all([
     import("./pose-detector"),
-    import("@mediapipe/tasks-vision/vision_wasm_internal.js?url"),
-    import("@mediapipe/tasks-vision/vision_wasm_internal.wasm?url"),
+    import("./pose-assets"),
   ]);
+  const loader = (await import(/* @vite-ignore */ LOADER_URL)) as { default: unknown };
+  // The library cannot load a module loader on a page itself, so hand it over. Given no loader
+  // path, it uses this one. Set each time, because the library clears it after use.
+  (globalThis as { ModuleFactory?: unknown }).ModuleFactory = loader.default;
   const detector = await createDetector({
-    loaderUrl: loader.default,
-    wasmUrl: wasm.default,
+    loaderUrl: "",
+    wasmUrl: WASM_URL,
     delegate: "CPU",
     onProgress,
   });
