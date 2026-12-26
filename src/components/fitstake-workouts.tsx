@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { Camera, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Activity, Camera, Dumbbell, ExternalLink, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
 import { Button } from "./ui/button";
@@ -39,6 +39,7 @@ export function WorkoutPlanPage() {
     enabled: !!ws.user,
   });
   const [open, setOpen] = useState(false);
+  const [showAllTutorials, setShowAllTutorials] = useState(false);
   const [draft, setDraft] = useState<Draft>(blank);
   const refresh = () => client.invalidateQueries({ queryKey: ["workout-plan"] });
   const saving = useMutation({
@@ -64,7 +65,18 @@ export function WorkoutPlanPage() {
   const scheduled = exercises.filter((e) => e.days.includes(weekday));
   const add = (idea?: (typeof exerciseIdeas)[number]) => {
     if (!ws.requireAccount()) return;
-    setDraft(idea ? { ...blank(), ...idea } : blank());
+    setDraft(
+      idea
+        ? {
+            ...blank(),
+            name: idea.name,
+            sets: idea.sets,
+            reps: idea.reps,
+            tutorial_url: idea.tutorial_url,
+            notes: idea.notes,
+          }
+        : blank(),
+    );
     setOpen(true);
   };
   return (
@@ -199,28 +211,61 @@ export function WorkoutPlanPage() {
         ))}
       </div>
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Free tutorial ideas</h2>
-        <div className="grid gap-3 md:grid-cols-3">
-          {exerciseIdeas.map((idea) => (
-            <Panel key={idea.name} className="p-5">
-              <h3 className="font-semibold">{idea.name}</h3>
-              <p className="my-2 text-sm text-muted-foreground">
-                Royal Osteoporosis Society · beginner demonstration
-              </p>
+        <h2 className="text-lg font-semibold">Free workout tutorials</h2>
+        <p className="mb-3 mt-1 text-sm text-muted-foreground">
+          Explore {exerciseIdeas.length} exercises. Choose what suits your equipment and experience.
+        </p>
+        <div id="workout-tutorials" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {(showAllTutorials ? exerciseIdeas : exerciseIdeas.slice(0, 6)).map((idea) => (
+            <Panel key={idea.name} className="flex flex-col p-4">
+              <div className="flex items-start gap-3">
+                <span
+                  className="shrink-0 rounded-lg bg-secondary p-2 text-muted-foreground"
+                  aria-hidden="true"
+                >
+                  {idea.equipment === "Bodyweight" ? (
+                    <Activity size={18} />
+                  ) : (
+                    <Dumbbell size={18} />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="break-words font-semibold">{idea.name}</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">{idea.equipment}</p>
+                </div>
+              </div>
               <a
-                className="inline-flex items-center gap-2 text-sm text-primary"
+                className="mt-4 inline-flex items-center gap-2 text-sm text-primary"
                 href={idea.tutorial_url}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Watch free tutorial for ${idea.name}`}
               >
-                Watch on YouTube <ExternalLink size={14} />
+                <Play size={14} aria-hidden="true" /> Watch tutorial{" "}
+                <ExternalLink size={14} aria-hidden="true" />
               </a>
-              <Button className="mt-4 w-full" variant="secondary" onClick={() => add(idea)}>
-                Add {idea.name}
-              </Button>
+              <div className="mt-auto pt-3">
+                <Button
+                  className="w-full"
+                  variant="secondary"
+                  aria-label={`Add ${idea.name}`}
+                  onClick={() => add(idea)}
+                >
+                  <Plus size={14} aria-hidden="true" /> Add to plan
+                </Button>
+              </div>
             </Panel>
           ))}
         </div>
+        <Button
+          className="mt-3"
+          variant="ghost"
+          aria-expanded={showAllTutorials}
+          aria-controls="workout-tutorials"
+          onClick={() => setShowAllTutorials(!showAllTutorials)}
+        >
+          {showAllTutorials ? "Show fewer tutorials" : `View all ${exerciseIdeas.length} tutorials`}
+        </Button>
       </section>
       <p className="text-sm text-muted-foreground">
         Stop if you feel pain or become unwell. If you have an injury, health condition or
@@ -296,7 +341,7 @@ export function WorkoutPlanPage() {
               </div>
             </fieldset>
             <label className="block text-sm">
-              Free tutorial link (YouTube or NHS)
+              Free tutorial link (YouTube, NHS or workout video)
               <Input
                 value={draft.tutorial_url}
                 placeholder="https://www.youtube.com/watch…"
