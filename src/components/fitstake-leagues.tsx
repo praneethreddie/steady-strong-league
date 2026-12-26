@@ -1,3 +1,4 @@
+import { stickers } from "@/lib/stickers";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -329,7 +330,7 @@ export function LeaguesPage({
       </div>
       {!leagues.length && (
         <Panel>
-          <Empty title={emptyCopy.title} body={emptyCopy.body} />
+          <Empty art={stickers.running} title={emptyCopy.title} body={emptyCopy.body} />
         </Panel>
       )}
       <CreateLeague open={create} onOpenChange={setCreate} />

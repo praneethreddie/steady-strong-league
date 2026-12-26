@@ -11,7 +11,7 @@
 
 ## Stickers
 
-- [ ] Add the owner's Flaticon workout stickers where they help, without clutter, keeping the current design and any required credit
+- [x] Add the owner's Flaticon workout stickers where they help, without clutter, keeping the current design and any required credit
 
 - [x] Direct Workouts navigation and smoother, always-visible page/menu transitions; editing, completion after reload, tutorial links, reduced motion and 320–1280px screens verified
 - [x] Ringo adversarial checks: 23 live scope decisions and browser replies checked; calendar, formatted empty-log wording and focused urgent-health support repaired; 58 tests pass

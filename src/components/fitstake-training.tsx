@@ -11,6 +11,8 @@ import {
   SwitchCamera,
 } from "lucide-react";
 import { Button } from "./ui/button";
+import { Sticker, StickerCredit } from "./fitstake-ui";
+import { stickers } from "@/lib/stickers";
 import { exerciseConfigs, exerciseList, type ExerciseKey } from "@/lib/training/exercises";
 import { createPoseSmoother, type PoseFrame } from "@/lib/training/geometry";
 import { startPoseTracker, type PoseTracker } from "@/lib/training/pose-client";
@@ -428,7 +430,7 @@ export function TrainingPage() {
 
       {stage === "pick" && (
         <div className="mx-auto w-full max-w-xl space-y-4">
-          <fieldset className="grid gap-3 sm:grid-cols-2">
+          <fieldset className="grid grid-cols-2 gap-3">
             <legend className="mb-3 text-sm text-muted-foreground">Choose an exercise</legend>
             {exerciseList.map((item) => (
               <label key={item.key} className="training-choice">
@@ -439,6 +441,7 @@ export function TrainingPage() {
                   checked={exercise === item.key}
                   onChange={() => setExercise(item.key)}
                 />
+                <Sticker src={stickers[item.key]} className="size-24" />
                 <strong>{item.name}</strong>
                 <span>{item.view}</span>
               </label>
@@ -584,6 +587,7 @@ export function TrainingPage() {
       {stage === "done" && (
         <div className="mx-auto w-full max-w-xl space-y-3 text-center">
           <div className="panel p-6">
+            <Sticker src={stickers.skipping} className="mx-auto size-40" />
             <p className="font-heading text-7xl font-bold tabular-nums">{total}</p>
             <p className="font-semibold">
               {config.name} reps in {clock(elapsed)}
@@ -608,6 +612,7 @@ export function TrainingPage() {
           </Button>
         </div>
       )}
+      {(stage === "pick" || stage === "done") && <StickerCredit />}
     </div>
   );
 }

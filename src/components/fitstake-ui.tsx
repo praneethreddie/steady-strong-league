@@ -25,6 +25,34 @@ export function CoachLogo({ size = 32 }: { size?: number }) {
   );
 }
 
+export function Sticker({ src, className }: { src: string; className: string }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      width={384}
+      height={384}
+      loading="lazy"
+      className={`shrink-0 ${className}`}
+    />
+  );
+}
+
+export function StickerCredit() {
+  return (
+    <p className="mt-2 text-center text-[11px] text-muted-foreground">
+      <a
+        className="underline underline-offset-2"
+        href="https://www.flaticon.com/free-stickers/workout"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Workout stickers created by Stickers - Flaticon
+      </a>
+    </p>
+  );
+}
+
 export function Brand() {
   return (
     <span className="brand">
@@ -132,16 +160,23 @@ export function Empty({
   title,
   body,
   action,
+  art,
 }: {
   title: string;
   body: string;
   action?: ReactNode;
+  /** A sticker shown in place of the small dumbbell icon. */
+  art?: string;
 }) {
   return (
     <div className="empty-state">
-      <span>
-        <Dumbbell size={24} />
-      </span>
+      {art ? (
+        <Sticker src={art} className="size-32" />
+      ) : (
+        <span>
+          <Dumbbell size={24} />
+        </span>
+      )}
       <h3>{title}</h3>
       <p>{body}</p>
       {action}

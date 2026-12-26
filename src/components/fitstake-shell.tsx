@@ -19,7 +19,7 @@ import {
 import { toast } from "sonner";
 import { z } from "zod";
 import { useFitStake } from "./fitstake-provider";
-import { Brand, FieldSelect } from "./fitstake-ui";
+import { Brand, FieldSelect, StickerCredit } from "./fitstake-ui";
 import { CoachWidget } from "./fitstake-coach-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -217,6 +217,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span>All money on FitStake is simulated.</span>
             </footer>
           )}
+          {path !== "/coach" && <StickerCredit />}
         </main>
       </div>
       <nav className="bottom-nav" aria-label="Mobile navigation">

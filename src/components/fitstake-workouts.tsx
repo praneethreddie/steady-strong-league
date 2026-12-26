@@ -2,14 +2,15 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { Camera, Dumbbell, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Camera, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./ui/dialog";
-import { Panel, PageHeading } from "./fitstake-ui";
+import { Panel, PageHeading, Sticker } from "./fitstake-ui";
+import { stickers } from "@/lib/stickers";
 import {
   getWorkoutPlan,
   saveWorkoutExercise,
@@ -90,18 +91,19 @@ export function WorkoutPlanPage() {
           part of your routine.
         </p>
       </Panel>
-      <Panel className="flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="min-w-0 flex-1 basis-60">
-          <h2 className="font-semibold">Train with AI</h2>
-          <p className="text-sm text-muted-foreground">
+      <Panel className="tone-lavender flex items-center gap-2 p-5">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl font-semibold">Train with AI</h2>
+          <p className="mb-4 mt-1 text-sm">
             Your camera counts squats, push-ups, lunges and bicep curls. Early version.
           </p>
+          <Button asChild>
+            <Link to="/workouts/train">
+              <Camera size={16} /> Start training
+            </Link>
+          </Button>
         </div>
-        <Button asChild>
-          <Link to="/workouts/train">
-            <Camera size={16} /> Train with AI
-          </Link>
-        </Button>
+        <Sticker src={stickers.sideStretch} className="size-28 sm:size-40" />
       </Panel>
       {plan.isError && (
         <Panel className="p-5">
@@ -111,13 +113,15 @@ export function WorkoutPlanPage() {
       )}
       {plan.isLoading && <p>Loading your plan…</p>}
       {!exercises.length && (
-        <Panel className="p-5">
-          <Dumbbell className="mb-3" />
-          <h2 className="font-semibold">Start with a comfortable routine</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            The ideas below are optional examples, not a personalized prescription. Add them or
-            create your own.
-          </p>
+        <Panel className="flex items-center gap-3 p-5">
+          <Sticker src={stickers.calm} className="size-24 sm:size-32" />
+          <div className="min-w-0">
+            <h2 className="font-semibold">Start with a comfortable routine</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              The ideas below are optional examples, not a personalized prescription. Add them or
+              create your own.
+            </p>
+          </div>
         </Panel>
       )}
       <div className="grid gap-4 lg:grid-cols-2">

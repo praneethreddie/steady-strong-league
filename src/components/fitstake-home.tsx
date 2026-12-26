@@ -1,3 +1,4 @@
+import { stickers } from "@/lib/stickers";
 import { Link } from "@tanstack/react-router";
 import { Building2, ChevronRight, Dumbbell, Flame, ScanLine, Trophy, Utensils } from "lucide-react";
 import { useFitStake } from "./fitstake-provider";
@@ -292,6 +293,7 @@ export function HomePage() {
           ) : (
             <Panel>
               <Empty
+                art={stickers.running}
                 title="No active league yet"
                 body="Join a challenge to see your schedule and reward progress here."
                 action={
