@@ -2381,3 +2381,103 @@
     animation: none;
   }
 }
+
+/* Camera training: a full-screen stage with the numbers kept off the member's body. */
+.training-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100dvh;
+  min-height: 34rem;
+  overflow-y: auto;
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  max-width: 60rem;
+  margin: 0 auto;
+}
+.training-stage {
+  position: relative;
+  flex: 1;
+  min-height: 14rem;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--foreground);
+}
+.training-stage video,
+.training-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.training-stage canvas {
+  color: var(--primary-foreground);
+}
+.training-stage[data-tone="good"] canvas {
+  color: var(--leaf);
+}
+.training-stage[data-tone="warn"] canvas {
+  color: var(--yellow);
+}
+.training-stage[data-mirror="true"] video,
+.training-stage[data-mirror="true"] canvas {
+  transform: scaleX(-1);
+}
+.training-countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--primary-foreground);
+  font-family: var(--font-heading);
+  font-size: 9rem;
+  font-weight: 700;
+  text-shadow: 0 0 1.5rem var(--foreground);
+}
+.training-status,
+.training-message {
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+}
+.training-message {
+  border-radius: var(--radius);
+  font-size: 1rem;
+  padding: 0.65rem 0.9rem;
+  text-align: center;
+}
+.training-status[data-tone="good"],
+.training-message[data-tone="good"] {
+  border-color: var(--leaf);
+  background: color-mix(in oklab, var(--leaf) 18%, var(--card));
+}
+.training-status[data-tone="warn"],
+.training-message[data-tone="warn"] {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.training-choice {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+}
+.training-choice span {
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}
+.training-choice:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+.training-choice:has(input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

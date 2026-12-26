@@ -1,5 +1,14 @@
 # FitStake
 
+## Live AI Training (plan: .lovable/plan/live-ai-training-for-fitstake-2026-12-26.md)
+
+- [x] Stage 1: camera counting for squat, push-up, lunge and bicep curl; checked with recorded push-up (6/6), squat (4/4) and curl (2/2) video; lunge only checked with synthetic poses
+- [ ] External: owner tries Stage 1 on a real phone (Android Chrome, iPhone Safari), 10 reps of each, before Stage 2 starts
+- [ ] Stage 2: manual/AI modes, camera type and target reps per exercise, sets, rest, weight, history, form estimate
+- [ ] Stage 3: spoken cues, tap-to-talk commands, gorilla speech bubble
+- [ ] Stage 4: session reports, comparison and Sarvam summary
+- [ ] Later: shoulder press, lateral raise, plank
+
 - [x] Direct Workouts navigation and smoother, always-visible page/menu transitions; editing, completion after reload, tutorial links, reduced motion and 320–1280px screens verified
 - [x] Ringo adversarial checks: 23 live scope decisions and browser replies checked; calendar, formatted empty-log wording and focused urgent-health support repaired; 58 tests pass
 - [x] Workout plan in app navigation: editable exercises, saved daily completion checks and free exercise tutorial links; add/edit/check/reload/delete and phone layout verified

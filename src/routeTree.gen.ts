@@ -24,6 +24,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as LeaguesIndexRouteImport } from './routes/leagues.index'
 import { Route as LeaguesIdRouteImport } from './routes/leagues.$id'
+import { Route as WorkoutsTrainRouteImport } from './routes/workouts_.train'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -99,6 +100,11 @@ const LeaguesIdRoute = LeaguesIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => LeaguesRoute,
 } as any)
+const WorkoutsTrainRoute = WorkoutsTrainRouteImport.update({
+  id: '/workouts_/train',
+  path: '/workouts/train',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/leagues/$id': typeof LeaguesIdRoute
+  '/workouts/train': typeof WorkoutsTrainRoute
   '/leagues/': typeof LeaguesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/leagues/$id': typeof LeaguesIdRoute
+  '/workouts/train': typeof WorkoutsTrainRoute
   '/leagues': typeof LeaguesIndexRoute
 }
 export interface FileRoutesById {
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/leagues/$id': typeof LeaguesIdRoute
+  '/workouts_/train': typeof WorkoutsTrainRoute
   '/leagues/': typeof LeaguesIndexRoute
 }
 export interface FileRouteTypes {
@@ -165,6 +174,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/wallet'
     | '/leagues/$id'
+    | '/workouts/train'
     | '/leagues/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -180,6 +190,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/wallet'
     | '/leagues/$id'
+    | '/workouts/train'
     | '/leagues'
   id:
     | '__root__'
@@ -197,6 +208,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/wallet'
     | '/leagues/$id'
+    | '/workouts_/train'
     | '/leagues/'
   fileRoutesById: FileRoutesById
 }
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   NutritionRoute: typeof NutritionRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   WorkoutsRoute: typeof WorkoutsRoute
+  WorkoutsTrainRoute: typeof WorkoutsTrainRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeaguesIdRouteImport
       parentRoute: typeof LeaguesRoute
     }
+    '/workouts_/train': {
+      id: '/workouts_/train'
+      path: '/workouts/train'
+      fullPath: '/workouts/train'
+      preLoaderRoute: typeof WorkoutsTrainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -362,6 +382,7 @@ const rootRouteChildren: RootRouteChildren = {
   NutritionRoute: NutritionRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   WorkoutsRoute: WorkoutsRoute,
+  WorkoutsTrainRoute: WorkoutsTrainRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

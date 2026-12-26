@@ -85,6 +85,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const tabTitle = tabs.find((t) => t.to !== "/" && isActive(t.to))?.label;
   const firstName = ws.data?.profile.display_name.split(" ")[0] ?? "Athlete";
   const initial = ws.data?.profile.display_name.slice(0, 1) || "A";
+  // Camera training is distraction-free: no navigation or floating coach over the picture.
+  if (path === "/workouts/train") return <main>{children}</main>;
   return (
     <div className="app-shell">
       <aside className="sidebar">

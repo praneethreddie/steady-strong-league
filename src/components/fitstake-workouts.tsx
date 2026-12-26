@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Dumbbell, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Camera, Dumbbell, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
 import { Button } from "./ui/button";
@@ -88,6 +89,19 @@ export function WorkoutPlanPage() {
           These are personal checks, not verified gym attendance or league points. Rest days are
           part of your routine.
         </p>
+      </Panel>
+      <Panel className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="min-w-0 flex-1 basis-60">
+          <h2 className="font-semibold">Train with AI</h2>
+          <p className="text-sm text-muted-foreground">
+            Your camera counts squats, push-ups, lunges and bicep curls. Early version.
+          </p>
+        </div>
+        <Button asChild>
+          <Link to="/workouts/train">
+            <Camera size={16} /> Train with AI
+          </Link>
+        </Button>
       </Panel>
       {plan.isError && (
         <Panel className="p-5">
