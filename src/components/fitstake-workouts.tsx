@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { Activity, Camera, Dumbbell, ExternalLink, Pencil, Play, Plus, Trash2 } from "lucide-react";
+import { Camera, ExternalLink, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useFitStake } from "./fitstake-provider";
 import { Button } from "./ui/button";
@@ -27,6 +27,13 @@ const blank = () => ({
   notes: "",
 });
 type Draft = ReturnType<typeof blank> & { id?: string };
+const tutorialSticker = (name: string) => {
+  if (/push-up/i.test(name)) return stickers.pushup;
+  if (/squat/i.test(name)) return stickers.squat;
+  if (/lunge/i.test(name)) return stickers.lunge;
+  if (/bicep curl|hammer curl|concentration curl/i.test(name)) return stickers.curl;
+  return stickers.sideStretch;
+};
 export function WorkoutPlanPage() {
   const ws = useFitStake();
   const client = useQueryClient();
@@ -219,16 +226,7 @@ export function WorkoutPlanPage() {
           {(showAllTutorials ? exerciseIdeas : exerciseIdeas.slice(0, 6)).map((idea) => (
             <Panel key={idea.name} className="flex flex-col p-4">
               <div className="flex items-start gap-3">
-                <span
-                  className="shrink-0 rounded-lg bg-secondary p-2 text-muted-foreground"
-                  aria-hidden="true"
-                >
-                  {idea.equipment === "Bodyweight" ? (
-                    <Activity size={18} />
-                  ) : (
-                    <Dumbbell size={18} />
-                  )}
-                </span>
+                <Sticker src={tutorialSticker(idea.name)} className="size-12 object-contain" />
                 <div className="min-w-0">
                   <h3 className="break-words font-semibold">{idea.name}</h3>
                   <p className="mt-1 text-xs text-muted-foreground">{idea.equipment}</p>
